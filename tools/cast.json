@@ -1,0 +1,254 @@
+{
+ "MARA": {
+  "voice": "af_heart",
+  "speed": 1.0,
+  "semis": 0.0,
+  "filter": "",
+  "name": "Mara Voss"
+ },
+ "PIXEL": {
+  "voice": "af_nova",
+  "speed": 1.07,
+  "semis": 1.0,
+  "filter": "highpass=f=140,chorus=0.6:0.9:28:0.35:0.25:2",
+  "name": "PIXEL"
+ },
+ "TAM": {
+  "voice": "am_eric",
+  "speed": 1.04,
+  "semis": 0.0,
+  "filter": "",
+  "name": "Tam"
+ },
+ "YARA": {
+  "voice": "af_bella",
+  "speed": 1.0,
+  "semis": -0.5,
+  "filter": "",
+  "name": "Yara"
+ },
+ "BROK": {
+  "voice": "am_onyx",
+  "speed": 0.94,
+  "semis": -1.5,
+  "filter": "",
+  "name": "Brok"
+ },
+ "SABLÉ": {
+  "voice": "bf_emma",
+  "speed": 0.97,
+  "semis": 0.0,
+  "filter": "",
+  "name": "Sablé"
+ },
+ "KOTTER": {
+  "voice": "bm_george",
+  "speed": 0.95,
+  "semis": 0.0,
+  "filter": "",
+  "name": "Kotter"
+ },
+ "ROOK": {
+  "voice": "bm_lewis",
+  "speed": 0.92,
+  "semis": -1.0,
+  "filter": "",
+  "name": "Henrik Rook"
+ },
+ "OKAFOR": {
+  "voice": "am_michael",
+  "speed": 0.9,
+  "semis": -1.5,
+  "filter": "",
+  "name": "Okafor"
+ },
+ "MOTH": {
+  "voice": "af_river",
+  "speed": 0.98,
+  "semis": 0.0,
+  "filter": "",
+  "name": "Moth"
+ },
+ "BIT": {
+  "voice": "am_liam",
+  "speed": 1.12,
+  "semis": 1.0,
+  "filter": "",
+  "name": "Bit"
+ },
+ "HARBOURMASTER": {
+  "voice": "am_santa",
+  "speed": 0.82,
+  "semis": -2.0,
+  "filter": "",
+  "name": "Harbourmaster"
+ },
+ "RECEPTION": {
+  "voice": "af_aoede",
+  "speed": 1.0,
+  "semis": 0.0,
+  "filter": "highpass=f=260,lowpass=f=5200,acrusher=bits=10:mix=0.25:mode=log,aecho=0.8:0.5:18:0.25",
+  "name": "Reception"
+ },
+ "LIES": {
+  "voice": "bf_lily",
+  "speed": 0.88,
+  "semis": -2.0,
+  "filter": "",
+  "name": "Lies"
+ },
+ "PIM": {
+  "voice": "am_puck",
+  "speed": 1.1,
+  "semis": 4.0,
+  "filter": "",
+  "name": "Pim"
+ },
+ "KESTREL": {
+  "voice": "bf_isabella",
+  "speed": 1.0,
+  "semis": 0.0,
+  "filter": "",
+  "name": "Kestrel"
+ },
+ "NIX": {
+  "voice": "af_jessica",
+  "speed": 1.05,
+  "semis": 0.0,
+  "filter": "",
+  "name": "Nix"
+ },
+ "JANSEN": {
+  "voice": "am_adam",
+  "speed": 0.88,
+  "semis": -1.0,
+  "filter": "",
+  "name": "Jansen"
+ },
+ "VENDOR": {
+  "voice": "bm_daniel",
+  "speed": 1.05,
+  "semis": 0.0,
+  "filter": "",
+  "name": "Vendor"
+ },
+ "GUARD": {
+  "voice": "am_fenrir",
+  "speed": 0.98,
+  "semis": 0.0,
+  "filter": "",
+  "name": "Guard"
+ },
+ "DOOR": {
+  "voice": "af_alloy",
+  "speed": 1.0,
+  "semis": 0.0,
+  "filter": "highpass=f=260,lowpass=f=5200,acrusher=bits=10:mix=0.25:mode=log,aecho=0.8:0.5:18:0.25",
+  "name": "Door"
+ },
+ "GATE": {
+  "voice": "af_alloy",
+  "speed": 1.0,
+  "semis": 0.0,
+  "filter": "highpass=f=260,lowpass=f=5200,acrusher=bits=10:mix=0.25:mode=log,aecho=0.8:0.5:18:0.25",
+  "name": "Gate"
+ },
+ "LIFT": {
+  "voice": "af_alloy",
+  "speed": 1.0,
+  "semis": 0.0,
+  "filter": "highpass=f=260,lowpass=f=5200,acrusher=bits=10:mix=0.25:mode=log,aecho=0.8:0.5:18:0.25",
+  "name": "Lift"
+ },
+ "FILE": {
+  "voice": "am_echo",
+  "speed": 0.96,
+  "semis": 0.0,
+  "filter": "highpass=f=260,lowpass=f=5200,acrusher=bits=10:mix=0.25:mode=log,aecho=0.8:0.5:18:0.25",
+  "name": "File"
+ },
+ "CORE": {
+  "voice": "am_echo",
+  "speed": 0.92,
+  "semis": -1.0,
+  "filter": "highpass=f=260,lowpass=f=5200,acrusher=bits=10:mix=0.25:mode=log,aecho=0.8:0.5:18:0.25",
+  "name": "Core"
+ },
+ "READER": {
+  "voice": "am_echo",
+  "speed": 1.0,
+  "semis": 0.0,
+  "filter": "highpass=f=260,lowpass=f=5200,acrusher=bits=10:mix=0.25:mode=log,aecho=0.8:0.5:18:0.25",
+  "name": "Reader"
+ },
+ "VOICE": {
+  "voice": "af_kore",
+  "speed": 0.85,
+  "semis": -1.0,
+  "filter": "highpass=f=180,lowpass=f=7000,aecho=0.8:0.6:60|120:0.25|0.15",
+  "name": "Voice"
+ },
+ "ECHO": {
+  "voice": "af_aoede",
+  "speed": 0.95,
+  "semis": 0.0,
+  "filter": "highpass=f=180,lowpass=f=7000,aecho=0.8:0.6:60|120:0.25|0.15",
+  "name": "Echo"
+ },
+ "ROOK BIOTECH": {
+  "voice": "af_aoede",
+  "speed": 0.95,
+  "semis": 0.0,
+  "filter": "highpass=f=180,lowpass=f=7000,aecho=0.8:0.6:60|120:0.25|0.15",
+  "name": "Rook Biotech"
+ },
+ "HARBOUR AUTHORITY": {
+  "voice": "bm_daniel",
+  "speed": 0.95,
+  "semis": 0.0,
+  "filter": "highpass=f=180,lowpass=f=7000,aecho=0.8:0.6:60|120:0.25|0.15",
+  "name": "Harbour Authority"
+ },
+ "THE OLD CANALS": {
+  "voice": "af_aoede",
+  "speed": 0.92,
+  "semis": 0.0,
+  "filter": "highpass=f=180,lowpass=f=7000,aecho=0.8:0.6:60|120:0.25|0.15",
+  "name": "The Old Canals"
+ },
+ "HEX": {
+  "voice": "af_river",
+  "speed": 1.0,
+  "semis": 0.0,
+  "filter": "",
+  "name": "Hex"
+ },
+ "DANCER": {
+  "voice": "af_kore",
+  "speed": 1.0,
+  "semis": 0.0,
+  "filter": "",
+  "name": "Dancer"
+ },
+ "SHOPPER": {
+  "voice": "bf_alice",
+  "speed": 1.0,
+  "semis": 0.0,
+  "filter": "",
+  "name": "Shopper"
+ },
+ "QUEUER": {
+  "voice": "am_adam",
+  "speed": 0.96,
+  "semis": 0.5,
+  "filter": "",
+  "name": "Queuer"
+ },
+ "NARRATOR": {
+  "voice": "bm_fable",
+  "speed": 0.93,
+  "semis": -0.5,
+  "filter": "",
+  "name": "Narrator"
+ }
+}

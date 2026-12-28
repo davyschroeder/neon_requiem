@@ -1,0 +1,29 @@
+name: Test the game
+on:
+  push:
+    branches: [main]
+    paths: ['**.js', '**.cjs', '**.html', 'tools/**', 'sound/**', '.github/workflows/game.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  game:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Install test tools
+        run: npm install --prefix "$RUNNER_TEMP/t" --no-fund --no-audit --ignore-scripts acorn@8 acorn-walk@8 playwright-core@1.58.2
+      - name: Voice pack and line coverage
+        run: NODE_PATH="$RUNNER_TEMP/t/node_modules" node test/voices.cjs
+      - name: Play voices in Chrome
+        run: NODE_PATH="$RUNNER_TEMP/t/node_modules" GAME_SHOTS=playtest node test/browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playtest
+          path: playtest/*.jpg
+          retention-days: 3
+          if-no-files-found: warn

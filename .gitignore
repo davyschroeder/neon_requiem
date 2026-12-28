@@ -1,0 +1,6 @@
+takes/
+tools/kokoro/
+neon-requiem-portable.html
+node_modules/
+playtest/
+__pycache__/
