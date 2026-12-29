@@ -175,7 +175,7 @@ button.primary:hover{color:#fff}
 
 /* pause / options menu */
 #pause{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(3,4,10,.8);z-index:7;backdrop-filter:blur(4px)}
-#pause.on{display:flex} .vnote{font-size:.92em;line-height:1.5;margin:.4em 0} .vnote.dim{color:var(--ink-dim)} progress.vdl{width:100%;height:12px;accent-color:var(--cyan)} #pauseBox .vrow span{font-family:var(--mono)} #pauseBox button.primary{color:#fff}
+#pause.on{display:flex} #padCursor{position:fixed;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;border:2px solid var(--cyan);border-radius:50%;box-shadow:0 0 12px var(--cyan),inset 0 0 8px rgba(0,240,255,.4);pointer-events:none;z-index:99;display:none} #padCursor::after{content:'';position:absolute;left:11px;top:11px;width:4px;height:4px;border-radius:50%;background:var(--cyan)} #padCursor.on{display:block} .padMode, .padMode *{cursor:none!important} .padHover{outline:2px solid var(--cyan)!important;outline-offset:2px} .vnote{font-size:.92em;line-height:1.5;margin:.4em 0} .vnote.dim{color:var(--ink-dim)} progress.vdl{width:100%;height:12px;accent-color:var(--cyan)} #pauseBox .vrow span{font-family:var(--mono)} #pauseBox button.primary{color:#fff}
 #pauseBox{width:min(92%,max(460px,34vw));max-height:94%;overflow:auto;background:var(--panel);border:1px solid var(--magenta);box-shadow:0 0 50px rgba(255,63,164,.25);padding:clamp(12px,2vw,24px)}
 #pauseBox h2{font-family:var(--display);margin:0 0 10px;font-size:1.2em;letter-spacing:.14em;text-transform:uppercase;color:var(--magenta)}
 #pauseBox .stack{display:flex;flex-direction:column;gap:6px}
@@ -446,7 +446,7 @@ const Audio = (() => {
   function speak(buffer,vol,onEnd){ init(); if(ctx.state==='suspended') ctx.resume(); const src=ctx.createBufferSource(); src.buffer=buffer; const g=ctx.createGain(); g.gain.value=vol; const an=ctx.createAnalyser(); an.fftSize=512; const data=new Float32Array(an.fftSize);
     const hp=ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=90; src.connect(hp).connect(g).connect(an).connect(ctx.destination); let done=false; src.onended=()=>{ if(!done){ done=true; onEnd&&onEnd(); } }; src.start();
     return { stop(){ done=true; try{ src.stop(); }catch(e){} }, level(){ an.getFloatTimeDomainData(data); let q=0; for(let i=0;i<data.length;i++) q+=data[i]*data[i]; const r=Math.sqrt(q/data.length)/Math.max(0.05,vol); return Math.max(0,Math.min(1,(r-0.014)*5.2)); } }; }
-  return {decode,speak,duck,note:(m)=>{ init(); if(ctx.state==='suspended') ctx.resume(); if(!muted&&sfxOn) bell(m,ctx.currentTime,0.13); },get bpm(){ return mood&&MOODS[mood]?MOODS[mood].bpm:120; },GOTH,play,stop,sfx,toggleMute,setEnabled,setSfx:v=>{sfxOn=v;},get muted(){return muted},get enabled(){return enabled},get mood(){return mood}};
+  return {get ctx(){ return ctx; },decode,speak,duck,note:(m)=>{ init(); if(ctx.state==='suspended') ctx.resume(); if(!muted&&sfxOn) bell(m,ctx.currentTime,0.13); },get bpm(){ return mood&&MOODS[mood]?MOODS[mood].bpm:120; },GOTH,play,stop,sfx,toggleMute,setEnabled,setSfx:v=>{sfxOn=v;},get muted(){return muted},get enabled(){return enabled},get mood(){return mood}};
 })();
 
 /* ============================================================
@@ -454,7 +454,7 @@ const Audio = (() => {
    ============================================================ */
 const MUSIC_NAMES={title:'Requiem',home:'Rain on Glass',nightdrive:'Night Drive',harbor:'Low Water',tense:'Seams',vaultdark:'Subzero Archive',fournotes:'Four Notes — I. Rook',chapel:'Out of the Depths',cutscene:'Interlude',finale:'Finale',street:'Dike Alley',club:'Marigold Lounge',market:'Lantern Market',transit:'Maglev',corporate:'Lobby Muzak'};
 window.onMusic=m=>{ const g=/^goth(\d+)$/.exec(m); const n=g?Audio.GOTH[+g[1]][0]+' — '+Audio.GOTH[+g[1]][1]:(MUSIC_NAMES[m]||m); const el=document.getElementById('nowPlaying'); if(el) el.textContent='♪ '+n+(OPT&&!OPT.music?' (muted)':''); };
-const VERSION='v4.2.0 · build 2026-12-28';
+const VERSION='v4.3.0 · build 2026-12-29';
 const S = { scene:'title', inv:[], flags:{}, sel:null, t:0 };
 document.getElementById('ver').textContent=VERSION;
 /* inventory icons — drawn on a 96×96 canvas, shown at ~44px (crisp on hi-dpi) */
@@ -3114,7 +3114,7 @@ function renderPause(view,msg){ const inTitle=S.scene==='title';
   if(view==='voices'){ pauseBox.innerHTML=VOICE.panelHTML(msg); VOICE.bind(pauseBox,()=>renderPause('options')); return; }
   if(view==='options'){ pauseBox.innerHTML=`<h2>Options</h2>${optionsHTML()}<div class="sect">SAVE DATA</div><div class="opt"><span>Delete saved game</span><button data-del>Delete</button></div><div class="row" style="justify-content:flex-start"><button id="pBack">Back</button></div>`; bindOptions(pauseBox,()=>renderPause('options')); pauseBox.querySelector('[data-del]').onclick=()=>{ try{SAVE.clear();}catch(e){} toast('Saved game deleted.'); renderPause('options'); }; pauseBox.querySelector('#pBack').onclick=()=>inTitle?closePause():renderPause('main'); return; }
   if(view==='dev'){ renderDev(); return; }
-  if(view==='how'){ pauseBox.innerHTML=`<h2>How to play</h2><div style="line-height:1.6;font-size:.95em"><p><b>Click</b> on people and things to talk, use or look.<br><b>Right-click</b> (or shift-click) to examine without acting.<br><b>Inventory</b> (top-left, or press <span class="mono">I</span>): select an item, then click where you want to use it.<br><b>Menu</b> (top-right, or <span class="mono">Esc</span>): save, load, options, ask PIXEL for a hint.<br><b>Cutscenes</b> can be skipped with a click or <span class="mono">Esc</span>.<br>Dialogue advances with a click, <span class="mono">Space</span> or <span class="mono">Enter</span>. <span class="mono">R</span> replays the spoken line; voices are set up under Options → Voices.</p></div><div class="row" style="justify-content:flex-start"><button id="pBack">Back</button></div>`; pauseBox.querySelector('#pBack').onclick=()=>inTitle?closePause():renderPause('main'); return; }
+  if(view==='how'){ pauseBox.innerHTML=`<h2>How to play</h2><div style="line-height:1.6;font-size:.95em"><p><b>Click</b> on people and things to talk, use or look.<br><b>Right-click</b> (or shift-click) to examine without acting.<br><b>Inventory</b> (top-left, or press <span class="mono">I</span>): select an item, then click where you want to use it.<br><b>Menu</b> (top-right, or <span class="mono">Esc</span>): save, load, options, ask PIXEL for a hint.<br><b>Cutscenes</b> can be skipped with a click or <span class="mono">Esc</span>.<br>Dialogue advances with a click, <span class="mono">Space</span> or <span class="mono">Enter</span>. <span class="mono">R</span> replays the spoken line; a controller works too (A use · X look · Y inventory · B back · Start menu · LB/RB or D-pad jump between hotspots · Select replays the line); voices are set up under Options → Voices.</p></div><div class="row" style="justify-content:flex-start"><button id="pBack">Back</button></div>`; pauseBox.querySelector('#pBack').onclick=()=>inTitle?closePause():renderPause('main'); return; }
   pauseBox.innerHTML=`<h2>Paused</h2><div class="stack">
     <button id="pResume">Resume</button>
     <button id="pHint">Ask PIXEL for a hint</button>
@@ -3719,6 +3719,92 @@ document.getElementById('btnD').onclick=()=>{ if(pauseEl.classList.contains('on'
 document.getElementById('btnDev').onclick=()=>{ applyOpt(); openPause('dev'); };
 titleEl.addEventListener('click',()=>{ applyOpt(); if(S.scene==='title') Audio.play('title'); },{once:false});
 document.addEventListener('keydown',e=>{ if(e.key==='`'){ if(!devUnlocked()) return; if(pauseEl.classList.contains('on')) closePause(); else openPause('dev'); return; } if(e.key==='Escape'&&osEl.classList.contains('on')){ closeOS(); return; } if(e.key==='Escape'){ if(CS) endCutscene(); else if(modal.classList.contains('on')) closeModal(); else if(pauseEl.classList.contains('on')) closePause(); else if(S.scene!=='title') openPause(); } if((e.key==='i'||e.key==='I') && S.scene!=='title' && !CS && !pauseEl.classList.contains('on')) invPanel.classList.toggle('on'); if((e.key==='r'||e.key==='R')&&!e.ctrlKey&&!e.metaKey&&!pauseEl.classList.contains('on')&&(dlgWrap.classList.contains('on')||CS)) VOICE.replay(); if(e.key==='f'||e.key==='F'){ if(!e.ctrlKey&&!e.metaKey) toggleFull(); } if(e.key===' '||e.key==='Enter'){ if(CS){ e.preventDefault(); endCutscene(); return; } if(dlgWrap.classList.contains('on') && !choicesEl.children.length){ e.preventDefault(); next(); } } });
+/* ============================================================
+   GAMEPAD — standard-mapping controllers (Xbox, PlayStation, Switch Pro).
+   A virtual cursor drives the same click / right-click handlers as the mouse,
+   so every scene, panel, terminal and menu works without special cases.
+   A use/talk · X look · Y inventory · B back · Start menu · Select replay line
+   Left stick cursor · LB/RB or D-pad jump between hotspots/buttons · right stick scroll.
+   ============================================================ */
+const PAD=(()=>{
+  const cur=document.createElement('div'); cur.id='padCursor'; cur.setAttribute('aria-hidden','true'); document.body.appendChild(cur);
+  let on=false, x=innerWidth/2, y=innerHeight/2, prev=[], last=0, rep={}, hoverEl=null, snapT=0, hinted=false, audioHint=false;
+  const DZ=0.2, REP0=380, REP=150;
+  const vis=el=>{ const r=el.getBoundingClientRect(); return r.width>2&&r.height>2&&getComputedStyle(el).visibility!=='hidden'; };
+  function layer(){ // topmost interactive layer: [root element or null for the stage, include stage hotspots?]
+    if(osEl.classList.contains('on')) return osEl;
+    if(pauseEl.classList.contains('on')) return pauseBox;
+    if(modal.classList.contains('on')) return modal;
+    if(dlgWrap.classList.contains('on')&&choicesEl.children.length) return choicesEl;
+    if(S.scene==='title'&&!titleEl.classList.contains('hidden')) return titleEl;
+    if(invPanel.classList.contains('on')) return invPanel;
+    return null; }
+  function targets(){ const L=layer(); let els;
+    if(L){ els=[...L.querySelectorAll('button:not([disabled]),.item,[data-app],a[href],[tabindex="0"]')].filter(vis); return els.map(el=>{ const r=el.getBoundingClientRect(); return {el,x:r.left+r.width/2,y:r.top+r.height/2}; }); }
+    const out=[]; const r=cv.getBoundingClientRect(), sx=r.width/W, sy=r.height/H, sc=SCENES[S.scene];
+    if(sc&&!CS&&!dlgWrap.classList.contains('on')) for(const h of sc.hotspots){ if(h.cond&&!h.cond()) continue; const [ax,ay,aw,ah]=h.area?h.area():[h.x,h.y,h.w,h.h];
+      const px=Math.max(0,Math.min(W,ax+aw/2)), py=Math.max(0,Math.min(H,ay+ah/2)); out.push({h,x:r.left+px*sx,y:r.top+py*sy}); }
+    for(const id of ['btnInv','btnMenu']){ const el=document.getElementById(id); if(el&&vis(el)&&!chromeEl.classList.contains('hidden')){ const b=el.getBoundingClientRect(); out.push({el,x:b.left+b.width/2,y:b.top+b.height/2}); } }
+    return out; }
+  function show(v){ if(v===on) return; on=v; cur.classList.toggle('on',v); document.documentElement.classList.toggle('padMode',v); if(!v){ setHover(null); } }
+  function setHover(el){ if(hoverEl===el) return; if(hoverEl) hoverEl.classList.remove('padHover'); hoverEl=el; if(el) el.classList.add('padHover'); }
+  function under(){ return document.elementFromPoint(x,y); }
+  function fire(type,extra){ const el=under(); if(!el) return null; el.dispatchEvent(new MouseEvent(type,Object.assign({bubbles:true,cancelable:true,view:window,clientX:x,clientY:y,button:type==='contextmenu'?2:0},extra||{}))); return el; }
+  function moved(){ x=Math.max(2,Math.min(innerWidth-2,x)); y=Math.max(2,Math.min(innerHeight-2,y)); cur.style.transform=`translate(${x}px,${y}px)`;
+    const el=under(); fire('mousemove'); const btn=el&&el.closest&&el.closest('button,.item,[data-app],a[href]'); setHover(btn&&layer()&&layer().contains(btn)?btn:(btn&&!layer()?btn:null)); }
+  function jump(t){ if(!t) return; x=t.x; y=t.y; moved(); }
+  function nearest(dir){ const ts=targets(); if(!ts.length) return null; // dir: [dx,dy] or 'next'/'prev'
+    if(typeof dir==='string'){ ts.sort((a,b)=>a.y-b.y>18||b.y-a.y>18?a.y-b.y:a.x-b.x); if(layer()==null) ts.sort((a,b)=>a.x-b.x||a.y-b.y);
+      let i=ts.findIndex(t=>Math.hypot(t.x-x,t.y-y)<6); if(i<0){ let bd=1e9; ts.forEach((t,j)=>{ const d=Math.hypot(t.x-x,t.y-y); if(d<bd){ bd=d; i=j; } }); return ts[i]; }
+      return ts[(i+(dir==='next'?1:-1)+ts.length)%ts.length]; }
+    let best=null, bs=1e9; for(const t of ts){ const dx=t.x-x, dy=t.y-y, along=dx*dir[0]+dy*dir[1]; if(along<8) continue; const across=Math.abs(dx*dir[1]-dy*dir[0]); const s=along+across*2.2; if(s<bs){ bs=s; best=t; } } return best; }
+  function rumble(s){ const g=pad(); const a=g&&g.vibrationActuator; if(a&&a.playEffect) a.playEffect('dual-rumble',{duration:s?90:45,strongMagnitude:s?0.35:0.0,weakMagnitude:s?0.5:0.35}).catch(()=>{}); }
+  function pad(){ const list=navigator.getGamepads?navigator.getGamepads():[]; for(const g of list) if(g&&g.connected&&g.mapping==='standard') return g; for(const g of list) if(g&&g.connected) return g; return null; }
+  function key(k){ document.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true})); }
+  function back(){ if(osEl.classList.contains('on')){ closeOS(); return; }
+    if(pauseEl.classList.contains('on')){ const b=pauseBox.querySelector('#pBack'); if(b&&!/resume/i.test(b.textContent)){ b.click(); return; } closePause(); return; }
+    if(modal.classList.contains('on')){ closeModal(); return; }
+    if(invPanel.classList.contains('on')){ invPanel.classList.remove('on'); return; }
+    if(S.sel){ S.sel=null; renderInv(); toast('Item put away'); return; } }
+  function press(b){ // b: button index (standard mapping)
+    if(!hinted&&S.scene!=='title'){ hinted=true; toast('Controller · A use · X look · Y inventory · B back · Start menu'); }
+    if(!audioHint){ audioHint=true; try{ const c=Audio.ctx; if(c&&c.state==='suspended') c.resume().then(()=>{},()=>{}); }catch(e){} }
+    if(b===0){ // A
+      if(CS){ endCutscene(); return; }
+      if(dlgWrap.classList.contains('on')&&!choicesEl.children.length&&!layer()){ next(); return; }
+      const el=fire('click'); rumble(0); if(el===cv) setTimeout(moved,30); return; }
+    if(b===2){ if(CS) return; fire('contextmenu'); rumble(0); return; } // X look
+    if(b===3){ if(S.scene==='title'||CS||pauseEl.classList.contains('on')||osEl.classList.contains('on')) return; invPanel.classList.toggle('on'); if(invPanel.classList.contains('on')){ const t=targets()[0]; if(t) jump(t); } return; } // Y
+    if(b===1){ back(); return; } // B
+    if(b===9){ key('Escape'); setTimeout(()=>{ const t=layer()&&targets()[0]; if(t) jump(t); },30); return; } // Start
+    if(b===8){ VOICE.replay(); return; } // Select / View / Share
+    if(b===4||b===5){ jump(nearest(b===5?'next':'prev')); return; }
+    if(b>=12&&b<=15){ const d=[[0,-1],[0,1],[-1,0],[1,0]][b-12]; const t=nearest(d); if(t) jump(t); else if(!hoverEl&&layer()) jump(targets()[0]); return; }
+  }
+  function loop(t){ requestAnimationFrame(loop); const g=pad(); if(!g){ prev=[]; return; } const dt=Math.min(0.05,(t-(last||t))/1000); last=t;
+    const B=g.buttons.map(b=>b.pressed||b.value>0.5), ax=g.axes;
+    const any=B.some(Boolean)||ax.some(v=>Math.abs(v)>0.35); if(any&&!on){ show(true); if(!layer()){ const ts=targets(); if(ts.length&&!hoverEl){ const r=cv.getBoundingClientRect(); x=r.left+r.width/2; y=r.top+r.height*0.62; moved(); } } else { const t0=targets()[0]; if(t0) jump(t0); } }
+    if(!on){ prev=B; return; }
+    for(let i=0;i<B.length;i++){ if(B[i]&&!prev[i]){ press(i); rep[i]=t+REP0; } else if(B[i]&&(i>=12&&i<=15||i===4||i===5)&&t>rep[i]){ press(i); rep[i]=t+REP; } }
+    prev=B;
+    // left stick: cursor with ease-in speed; light pull towards targets when slow
+    let lx=ax[0]||0, ly=ax[1]||0; const m=Math.hypot(lx,ly);
+    if(m>DZ){ const k=(m-DZ)/(1-DZ), sp=Math.min(innerWidth,innerHeight)*(0.35+1.25*k*k); x+=lx/m*k*sp*dt; y+=ly/m*k*sp*dt; snapT=t+260; moved(); }
+    else if(t<snapT&&t>snapT-200){ const ts=targets(); let best=null,bd=48; for(const q of ts){ const d=Math.hypot(q.x-x,q.y-y); if(d<bd){ bd=d; best=q; } } if(best){ x+=(best.x-x)*0.35; y+=(best.y-y)*0.35; moved(); } }
+    // right stick: scroll whatever scrolls under the cursor
+    const ry=ax[3]||0, rx=ax[2]||0; if(Math.abs(ry)>DZ||Math.abs(rx)>DZ){ let el=under(); while(el&&el!==document.body){ const cs=getComputedStyle(el); if(/(auto|scroll)/.test(cs.overflowY+cs.overflowX)&&(el.scrollHeight>el.clientHeight+2||el.scrollWidth>el.clientWidth+2)) break; el=el.parentElement; }
+      if(el&&el!==document.body) el.scrollBy(rx*900*dt,ry*900*dt); }
+  }
+  // a real mouse or touch hands control back to the pointer
+  addEventListener('mousemove',e=>{ if(e.isTrusted&&(Math.abs(e.movementX)+Math.abs(e.movementY)>2)) show(false); },true);
+  addEventListener('touchstart',()=>show(false),{capture:true,passive:true});
+  addEventListener('gamepadconnected',e=>{ toast('Controller connected · A use · X look · Y inventory · Start menu'); hinted=true; });
+  addEventListener('gamepaddisconnected',()=>{ if(!pad()) show(false); });
+  addEventListener('resize',()=>{ if(on) moved(); });
+  requestAnimationFrame(loop);
+  return {get active(){ return on; }, press, targets, layer, get pos(){ return {x,y}; }, set pos(p){ x=p.x; y=p.y; moved(); }};
+})();
+
 window.claude?.hot?.snapshot?.(()=>JSON.parse(serialize()));
 function boot(data){ applyOpt(); renderInv(); requestAnimationFrame(loop); if(!restore(data)) showTitle(); SAVE.warm(()=>{ if(S.scene==='title') document.getElementById('btnLoad').disabled=!hasSave(); }); }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});

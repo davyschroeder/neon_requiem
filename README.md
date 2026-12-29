@@ -2,7 +2,7 @@
 
 A cyberpunk point & click adventure set in New Rotterdam, 2097. *The dikes held. Nothing else did.*
 Graphics, cutscenes and the procedural score are generated in the browser from one `index.html`.
-Since v4.2.0 every character speaks: the whole script (1,080 lines, 36 voices including the cutscene narrator) is voiced with pre-generated AI speech.
+Since v4.3.0 it plays with a controller. Since v4.2.0 every character speaks: the whole script (1,080 lines, 36 voices including the cutscene narrator) is voiced with pre-generated AI speech.
 
 **Play:** open `index.html` from any static host (GitHub Pages, Cloudflare Pages, Netlify), or open `neon-requiem-portable.html` (release download) straight from disk.
 
@@ -45,6 +45,7 @@ Lines without a take simply play silently, with the subtitle as usual. `test/voi
 `.github/workflows/game.yml` runs on every push:
 
 * `test/voices.cjs` checks bank sizes and hashes and that every cue is indexed and lies inside its bank. It also checks that every game line has a take.
+* `test/gamepad.cjs` plays with a simulated controller: title menu, intro skip, hotspot jump, look, cursor, inventory, menu, choices and the mouse taking over again.
 * `test/browser.cjs` runs in Chrome:
   * the consent panel, then the download, after which the line replays
   * Mara's and Okafor's mouths moving with their own lines only
@@ -55,6 +56,8 @@ Lines without a take simply play silently, with the subtitle as usual. `test/voi
 ## Controls
 
 Click: talk/use/look · Right-click or shift-click: examine · **I** inventory · **Esc** menu (save, load, options, PIXEL hint) · **F** fullscreen · **Space/Enter** advance dialogue · **R** replay spoken line · click/Esc skip a cutscene.
+
+**Controller** (Xbox, PlayStation, Switch Pro; Chrome, Edge, Firefox): left stick moves a cursor that snaps to hotspots · **A** use/talk/next line · **X** look · **Y** inventory · **B** back / put item away · **Start** menu · **Select** replay line · **LB/RB** or **D-pad** jump between hotspots, menu buttons and choices · right stick scrolls. Moving the mouse or touching the screen hands control back. Browsers only unlock sound after one click, tap or key press.
 
 ## Credits
 
