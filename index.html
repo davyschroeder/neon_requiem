@@ -454,7 +454,7 @@ const Audio = (() => {
    ============================================================ */
 const MUSIC_NAMES={title:'Requiem',home:'Rain on Glass',nightdrive:'Night Drive',harbor:'Low Water',tense:'Seams',vaultdark:'Subzero Archive',fournotes:'Four Notes — I. Rook',chapel:'Out of the Depths',cutscene:'Interlude',finale:'Finale',street:'Dike Alley',club:'Marigold Lounge',market:'Lantern Market',transit:'Maglev',corporate:'Lobby Muzak'};
 window.onMusic=m=>{ const g=/^goth(\d+)$/.exec(m); const n=g?Audio.GOTH[+g[1]][0]+' — '+Audio.GOTH[+g[1]][1]:(MUSIC_NAMES[m]||m); const el=document.getElementById('nowPlaying'); if(el) el.textContent='♪ '+n+(OPT&&!OPT.music?' (muted)':''); };
-const VERSION='v4.3.0 · build 2026-12-29';
+const VERSION='v4.3.1 · build 2026-12-29';
 const S = { scene:'title', inv:[], flags:{}, sel:null, t:0 };
 document.getElementById('ver').textContent=VERSION;
 /* inventory icons — drawn on a 96×96 canvas, shown at ~44px (crisp on hi-dpi) */
@@ -2980,7 +2980,8 @@ function applyOpt(){ Audio.setEnabled(OPT.music); Audio.setSfx(OPT.sound); }
 const VOICE=(()=>{
   const REC=typeof recordings!=='undefined'?recordings:null, portable=typeof bundledSounds!=='undefined';
   const rawFolder=!portable&&location.protocol==='file:';
-  const CACHE='neonrequiem-voices-v1', mem=new Map();
+  const CACHE='neonrequiem-voices-v2', mem=new Map();
+  try{ window.caches&&caches.delete('neonrequiem-voices-v1').catch(()=>{}); }catch(e){} // older, faster takes
   const files=REC?REC.files:[], total=files.reduce((s,f)=>s+f[1],0), size=(total/1e6).toFixed(1)+' MB';
   const STYLE={MARA:'mara',SABLÉ:'sable',HARBOURMASTER:'master',RECEPTION:'holo'};
   const styleOf=w=>STYLE[w]||w.toLowerCase();
