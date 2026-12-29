@@ -63,7 +63,12 @@ def main():
         if colour: f.append(colour)
         f += ['loudnorm=I=-19:TP=-2:LRA=9', 'aresample=24000', 'apad=pad_dur=0.12']
         mp3 = os.path.join(out, i + '.mp3')
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-af', ','.join(f), '-ac', '1', '-ar', '24000', '-c:a', 'libmp3lame', '-b:a', '48k', '-id3v2_version', '3', '-write_xing', '0', mp3 + '.tmp.mp3'], check=True)
+        dur = len(samples) / sr + 1.0
+        def enc(chain):
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-af', ','.join(chain), '-t', f'{dur:.2f}', '-ac', '1', '-ar', '24000', '-c:a', 'libmp3lame', '-b:a', '48k', '-id3v2_version', '3', '-write_xing', '0', mp3 + '.tmp.mp3'], check=True, timeout=90)
+        try: enc(f)
+        except (subprocess.TimeoutExpired, subprocess.CalledProcessError):  # rare ffmpeg stall: retry without silence trimming
+            enc([x for x in f if not x.startswith(('silenceremove', 'areverse'))])
         os.replace(mp3 + '.tmp.mp3', mp3); os.remove(wav)
         if n % 20 == 0: print(n, len(todo), round(time.time() - t0), who, say[:60], flush=True)
     print('done', len(todo), round(time.time() - t0))

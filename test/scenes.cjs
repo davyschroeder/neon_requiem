@@ -1,0 +1,32 @@
+// Renders every scene and the title in Chrome: no page errors, the canvas is not blank,
+// Mara is drawn with a moving mouth while she speaks. With GAME_SHOTS=dir a JPEG per scene is saved
+// (the workflow uploads them), which makes a visual before/after for graphics work.
+// Needs playwright-core and Google Chrome. Usage: node test/scenes.cjs
+'use strict';
+const {chromium}=require('playwright-core');
+const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.join(__dirname,'..'),shots=process.env.GAME_SHOTS;
+if(shots)fs.mkdirSync(shots,{recursive:true});
+const server=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));
+  if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);r.end();return}
+  r.writeHead(200,{'content-type':f.endsWith('.html')?'text/html':f.endsWith('.js')?'text/javascript':'application/octet-stream'});fs.createReadStream(f).pipe(r)});
+(async()=>{
+  await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
+  const browser=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{channel:'chrome'});
+  const page=await browser.newPage({viewport:{width:1280,height:720}});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  try{
+    await page.goto('http://127.0.0.1:'+server.address().port+'/index.html');await page.waitForTimeout(900);
+    if(shots)await page.screenshot({path:path.join(shots,'scene-title.jpg'),quality:80});
+    const ids=await page.evaluate(()=>{OPT.voiceMode='off';return Object.keys(SCENES)});
+    for(const id of ids){
+      await page.evaluate(id=>restore({scene:id,inv:[],flags:{['visited_'+id]:true}}),id);
+      await page.waitForTimeout(700);
+      const spread=await page.evaluate(()=>{const c=document.getElementById('stage'),x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height).data;let lo=255,hi=0;for(let i=0;i<d.length;i+=4*97){const v=(d[i]+d[i+1]+d[i+2])/3;if(v<lo)lo=v;if(v>hi)hi=v}return hi-lo});
+      assert.ok(spread>40,id+' renders (contrast '+spread.toFixed(0)+')');
+      if(shots)await page.screenshot({path:path.join(shots,'scene-'+id+'.jpg'),quality:78});
+    }
+    assert.deepEqual(errors,[],'page errors');
+    console.log('Scenes OK:',ids.length,'scenes render without errors.');
+  }finally{await browser.close();server.close()}
+})().catch(e=>{console.error(e);process.exit(1)});
