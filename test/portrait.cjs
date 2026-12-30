@@ -23,6 +23,7 @@ const server=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent
     await fits('#below .menu',180);await shot('title');
     await page.tap('#btnNew');await page.waitForTimeout(300);await fits('#pauseBox',400);await fits('#pauseBox [data-v=off]',44);await shot('voices');
     await page.tap('#pauseBox [data-v=off]');await page.waitForTimeout(400);
+    await page.evaluate(()=>csNext());await page.waitForTimeout(300);await fits('#csCap',40);await shot('intro');
     await page.evaluate(()=>{if(CS)endCutscene()});await page.waitForTimeout(1200);
     await fits('#dlg',100);
     for(let i=0;i<20&&await page.evaluate(()=>dlgWrap.classList.contains('on'));i++){await page.tap('#dlg');await page.waitForTimeout(120)}

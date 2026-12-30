@@ -6,9 +6,9 @@ For whoever picks up the next round of work. The visual overhaul (v5.0.0) is int
 
 | | |
 |---|---|
-| Version | `v5.0.1` (`const VERSION` in `index.html`; also shown on the title screen) |
+| Version | `v5.1.0` (`const VERSION` in `index.html`; also shown on the title screen) |
 | Game | `index.html` (HTML + CSS + JS, no build step) plus `artwork.js` (all images as WebP data URIs, 18.7 MB). No other assets except optional Google Fonts. Canvas 2D at **960×540**, scaled to the window. Procedural Web Audio score. |
-| Voices | 1,080 pre-generated lines, 36 voices (Kokoro-82M v1.0), in `sound/cast-*.bin`, indexed by `recordings.js`. See README → Voices. |
+| Voices | 1,092 pre-generated lines, 36 voices (Kokoro-82M v1.0), in `sound/cast-*.bin`, indexed by `recordings.js`. See README → Voices. |
 | Controller | `PAD` module (standard gamepads), virtual cursor driving the same click handlers as the mouse. |
 | Live | Cloudflare Worker `neon-requiem` → https://neon-requiem.invict.workers.dev. It serves the files of **one pinned GitHub commit** (see *Releasing*). Also a claude.ai artifact copy. |
 | Steam | `steam/`: library artwork plus kiosk launch options for Big Picture / Steam Deck. |
@@ -89,6 +89,7 @@ A local server is needed for voices, because `file://` blocks fetch: run `python
 
 ## History (short)
 
+- **v5.1.0:** intro extended from 3 to 15 shots (about two minutes, 12 new narrator lines). Frames and captions are in `CUT.intro`, painted shots in `filmRules` (camera helper `pan`), captions wrap to two lines and move below the picture on upright phones. A click goes to the next shot, SKIP/Esc ends a cutscene. New voice lines are appended to the end of `tools/cues.json`, so earlier banks keep their names and players only fetch the new ones.
 - **v5.0.1:** upright-phone layout (`PORTRAIT` module and the `html.portrait` CSS block: menu, dialogue, inventory, panels, puzzles and computers move out of the stage into `#below`; `test/portrait.cjs`); the apartment window now looks out on a row of canal houses instead of the skyline.
 - **v5.0.0:** ChatGPT's visual overhaul: painted title and 25 scene plates, painted and animated cast, item icons, portraits, new menus; images in `artwork.js`.
 - **v4.0:** scalable HUD and inventory, furniture kit, case file in Notes.

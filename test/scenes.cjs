@@ -30,6 +30,17 @@ const server=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent
     assert.deepEqual(art.failed,[],'artwork that failed to load');assert.equal(art.scenes,art.expected,'every scene plate drawn');
     // the original drawing stays available in Options
     await page.evaluate(()=>{OPT.cinematic=false;applyOpt();restore({scene:'street',inv:[],flags:{visited_street:true}})});await page.waitForTimeout(600);
+    // the intro: every shot renders, a click goes to the next shot, SKIP ends it
+    await page.evaluate(()=>{OPT.cinematic=true;applyOpt();CUT.intro()});
+    const shotsN=await page.evaluate(()=>CS.frames.length);assert.ok(shotsN>=15);
+    for(let i=0;i<shotsN-1;i++){
+      await page.evaluate(()=>{CS.start=performance.now()/1000-CS.frames[CS.i].dur*.4});await page.waitForTimeout(150);
+      assert.equal(await page.evaluate(()=>CS.i),i,'shot '+i+' is showing');
+      const spread=await page.evaluate(()=>{const c=document.getElementById('stage'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let hi=0;for(let i=0;i<d.length;i+=4*97)hi=Math.max(hi,d[i],d[i+1],d[i+2]);return hi});assert.ok(spread>60,'intro shot '+i+' is visible');
+      if(shots)await page.screenshot({path:path.join(shots,'intro-'+String(i).padStart(2,'0')+'.jpg'),quality:78});
+      await page.mouse.click(640,300);await page.waitForTimeout(60);
+    }
+    await page.click('#skip');await page.waitForTimeout(100);assert.ok(await page.evaluate(()=>!CS),'SKIP ends the intro');
     assert.deepEqual(errors,[],'page errors');
     console.log('Scenes OK:',ids.length,'scenes render without errors.');
   }finally{await browser.close();server.close()}

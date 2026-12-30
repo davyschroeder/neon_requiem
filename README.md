@@ -2,7 +2,7 @@
 
 A cyberpunk point & click adventure set in New Rotterdam, 2097. *The dikes held. Nothing else did.*
 The game is `index.html`, with its images in `artwork.js` and its voices in `sound/`. The score is generated in the browser.
-Since v5.0.0 it has painted artwork for every scene, character and item (`artwork.js`; Options → Complete artwork switches back to the original drawing). Since v4.3.0 it plays with a controller. Since v4.2.0 every character speaks: the whole script (1,080 lines, 36 voices including the cutscene narrator) is voiced with pre-generated AI speech.
+Since v5.0.0 it has painted artwork for every scene, character and item (`artwork.js`; Options → Complete artwork switches back to the original drawing). Since v4.3.0 it plays with a controller. Since v4.2.0 every character speaks: the whole script (1,092 lines, 36 voices including the cutscene narrator) is voiced with pre-generated AI speech.
 
 **Play:** open `index.html` from any static host (GitHub Pages, Cloudflare Pages, Netlify), or open `neon-requiem-portable.html` (release download) straight from disk.
 
@@ -59,7 +59,7 @@ Lines without a take simply play silently, with the subtitle as usual. `test/voi
 
 ## Controls
 
-Click: talk/use/look · Right-click or shift-click: examine · **I** inventory · **Esc** menu (save, load, options, PIXEL hint) · **F** fullscreen · **Space/Enter** advance dialogue · **R** replay spoken line · click/Esc skip a cutscene.
+Click: talk/use/look · Right-click or shift-click: examine · **I** inventory · **Esc** menu (save, load, options, PIXEL hint) · **F** fullscreen · **Space/Enter** advance dialogue · **R** replay spoken line · click next shot of a cutscene, Esc or SKIP ends it.
 
 **Controller** (Xbox, PlayStation, Switch Pro; Chrome, Edge, Firefox): left stick moves a cursor that snaps to hotspots · **A** use/talk/next line · **X** look · **Y** inventory · **B** back / put item away · **Start** menu · **Select** replay line · **LB/RB** or **D-pad** jump between hotspots, menu buttons and choices · right stick scrolls. Moving the mouse or touching the screen hands control back. Browsers only unlock sound after one click, tap or key press (in Steam, the launch options in `steam/README.md` take care of that).
 
