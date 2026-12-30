@@ -1,13 +1,13 @@
 # HANDOFF — Neon Requiem
 
-For whoever picks up the next round of work. The current round is **graphics**. Read this file before changing `index.html`.
+For whoever picks up the next round of work. The visual overhaul (v5.0.0) is integrated. Read this file before changing `index.html`.
 
 ## Current state
 
 | | |
 |---|---|
-| Version | `v4.3.1` (`const VERSION` in `index.html`; also shown on the title screen) |
-| Game | One file, `index.html` (~3,800 lines): HTML + CSS + JS, no build step, no external assets except optional Google Fonts. Canvas 2D at **960×540**, scaled to the window. Procedural Web Audio score. |
+| Version | `v5.0.0` (`const VERSION` in `index.html`; also shown on the title screen) |
+| Game | `index.html` (HTML + CSS + JS, no build step) plus `artwork.js` (all images as WebP data URIs, 18.7 MB). No other assets except optional Google Fonts. Canvas 2D at **960×540**, scaled to the window. Procedural Web Audio score. |
 | Voices | 1,080 pre-generated lines, 36 voices (Kokoro-82M v1.0), in `sound/cast-*.bin`, indexed by `recordings.js`. See README → Voices. |
 | Controller | `PAD` module (standard gamepads), virtual cursor driving the same click handlers as the mouse. |
 | Live | Cloudflare Worker `neon-requiem` → https://neon-requiem.invict.workers.dev. It serves the files of **one pinned GitHub commit** (see *Releasing*). Also a claude.ai artifact copy. |
@@ -36,6 +36,8 @@ Search for these section banners (`/* ===`):
 | EXTRA HOTSPOTS (v4.1) | `extra(scene,[...])` props you can look at | low |
 | TITLE, LOOP, SAVE | Main loop, `restore()`, `startGame()`, title screen | low |
 | GAMEPAD | `PAD` module | none |
+| CHATGPT CINEMATIC OVERHAUL | `CINE`: skyline, sky, rain, materials, title art | high |
+| CHATGPT COMPLETE GRAPHICAL OVERHAUL | `REMASTER`: scene plates, painted cast and their animation rigs, item icons, dialogue portraits, film shots. It wraps the original scene `draw` functions; **Options → Complete artwork** switches back to the original drawing | high |
 
 The developer menu (backtick key `` ` `` after unlocking, or the *Developer* button on the title) jumps to any scene. From the console: `restore({scene:'club',inv:[],flags:{}})`.
 
@@ -82,11 +84,12 @@ A local server is needed for voices, because `file://` blocks fetch: run `python
 2. Run the tests above and push to `main`. The workflow must be green.
 3. **Cloudflare:** the Worker `neon-requiem` serves the files of a pinned commit, `const SHA='…'` in its code.
    - Either: update that SHA to the new commit in the Cloudflare dashboard (Worker → Edit code) and deploy.
-   - Or: upload the web folder (index.html, recordings.js, sound/, manifest, icons) as static assets.
+   - Or: upload the web folder (index.html, artwork.js, recordings.js, sound/, manifest, icons) as static assets.
 4. Optional: build the portable edition with `node tools/portable.cjs` and the web zip, from the same files.
 
 ## History (short)
 
+- **v5.0.0:** ChatGPT's visual overhaul: painted title and 25 scene plates, painted and animated cast, item icons, portraits, new menus; images in `artwork.js`.
 - **v4.0:** scalable HUD and inventory, furniture kit, case file in Notes.
 - **v4.0.1:** corridor floor fix.
 - **v4.1.0:** 119 extra hotspots with commentary.

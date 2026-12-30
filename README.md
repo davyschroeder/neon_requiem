@@ -1,8 +1,8 @@
 # Neon Requiem
 
 A cyberpunk point & click adventure set in New Rotterdam, 2097. *The dikes held. Nothing else did.*
-Graphics, cutscenes and the procedural score are generated in the browser from one `index.html`.
-Since v4.3.0 it plays with a controller. Since v4.2.0 every character speaks: the whole script (1,080 lines, 36 voices including the cutscene narrator) is voiced with pre-generated AI speech.
+The game is `index.html`, with its images in `artwork.js` and its voices in `sound/`. The score is generated in the browser.
+Since v5.0.0 it has painted artwork for every scene, character and item (`artwork.js`; Options → Complete artwork switches back to the original drawing). Since v4.3.0 it plays with a controller. Since v4.2.0 every character speaks: the whole script (1,080 lines, 36 voices including the cutscene narrator) is voiced with pre-generated AI speech.
 
 **Play:** open `index.html` from any static host (GitHub Pages, Cloudflare Pages, Netlify), or open `neon-requiem-portable.html` (release download) straight from disk.
 

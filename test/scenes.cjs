@@ -26,6 +26,10 @@ const server=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent
       assert.ok(spread>40,id+' renders (contrast '+spread.toFixed(0)+')');
       if(shots)await page.screenshot({path:path.join(shots,'scene-'+id+'.jpg'),quality:78});
     }
+    const art=await page.evaluate(()=>({failed:REMASTER.stats.failed,scenes:Object.keys(REMASTER.stats.drawn).length,expected:REMASTER.expected}));
+    assert.deepEqual(art.failed,[],'artwork that failed to load');assert.equal(art.scenes,art.expected,'every scene plate drawn');
+    // the original drawing stays available in Options
+    await page.evaluate(()=>{OPT.cinematic=false;applyOpt();restore({scene:'street',inv:[],flags:{visited_street:true}})});await page.waitForTimeout(600);
     assert.deepEqual(errors,[],'page errors');
     console.log('Scenes OK:',ids.length,'scenes render without errors.');
   }finally{await browser.close();server.close()}

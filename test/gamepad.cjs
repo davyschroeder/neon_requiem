@@ -31,7 +31,8 @@ const FAKE=`(()=>{ const g={id:'Test pad (STANDARD GAMEPAD)',index:0,connected:t
     await tap(0,600);
     assert.ok(await page.evaluate(()=>S.scene!=='title'),'A starts the game');
     // skip the intro and any opening lines
-    for(let i=0;i<40&&await page.evaluate(()=>!!CS||dlgWrap.classList.contains('on'));i++)await tap(0,120);
+    // (there is a short gap between the end of the cutscene and the first line: ask for two quiet looks in a row)
+    for(let i=0,quiet=0;i<60&&quiet<2;i++){if(await page.evaluate(()=>!!CS||dlgWrap.classList.contains('on'))){quiet=0;await tap(0,120)}else{quiet++;await page.waitForTimeout(500)}}
     assert.ok(await page.evaluate(()=>!CS&&!dlgWrap.classList.contains('on')),'intro and lines skipped with A');
     // RB jumps to a hotspot, the label shows its name
     await tap(5,200);
