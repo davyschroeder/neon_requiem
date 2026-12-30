@@ -191,6 +191,7 @@ button.primary:hover{color:#fff}
 .sw{width:40px;height:70px;border:1px solid var(--line);background:#0a0c1a;cursor:pointer;position:relative}
 .sw::after{content:"";position:absolute;left:8px;right:8px;height:22px;background:#2a3356;top:6px;transition:top .15s}
 .sw.on::after{top:40px;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+#fuses .sw{margin:0 auto}
 .lamp{width:14px;height:14px;border-radius:50%;background:#3a1020;margin:6px auto 0;box-shadow:inset 0 0 4px #000}
 .lamp.on{background:#3fff8a;box-shadow:0 0 10px #3fff8a}
 .bottle{display:inline-flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border:1px solid var(--line);cursor:pointer;background:#0a0c1a;min-width:90px}
@@ -203,7 +204,7 @@ button.primary:hover{color:#fff}
 .buoy{width:40px;height:40px;border-radius:50%;cursor:pointer;border:2px solid #000}
 .ending{font-size:1.05em;line-height:1.6}
 .credits{font-family:var(--mono);color:var(--ink-dim);font-size:.85em;margin-top:12px;line-height:1.7}
-@media (max-width:600px){.tile{width:44px;height:44px}.sw{width:32px;height:60px}.key{width:44px;height:44px}}
+@media (max-width:600px){.tile{width:44px;height:44px}.sw{width:32px;height:60px}.sw.on::after{top:32px}.key{width:44px;height:44px}}
 @media (prefers-reduced-motion:reduce){.sw::after{transition:none}}
 /* CHATGPT CINEMATIC OVERHAUL — BEGIN (presentation only) */
 html.cinematic body{background:radial-gradient(ellipse at 70% 15%,#182137 0,transparent 55%),radial-gradient(ellipse at 12% 90%,#271028 0,transparent 50%),#03060a;gap:8px}
@@ -286,9 +287,63 @@ html.cinematic #dlg.hasRemasterPortrait #remasterPortrait.mara{background-positi
 html.cinematic #modalBox .row:has(+ #bu),html.cinematic #modalBox #bu{display:grid;grid-template-columns:repeat(5,min(9.4vw,40px));gap:min(1.7vw,8px)!important;justify-content:center;justify-items:center}
 html.cinematic #modalBox #bu .buoy{width:min(9.4vw,40px);height:min(9.4vw,40px)}
 
+/* PORTRAIT PHONES — the picture stays 16:9 at the top; title menu, dialogue and inventory move below it at
+   reading size, and panels, puzzles and computers use the whole screen. The elements are moved by PORTRAIT (JS). */
+#below{display:none}
+html.portrait body{justify-content:flex-start;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));gap:8px}
+html.portrait #row{flex-direction:column;flex:1;min-height:0;justify-content:flex-start;gap:10px}
+html.portrait #stageWrap{width:100%;flex:none}
+html.portrait #side{display:none}
+html.portrait #below{display:flex;flex-direction:column;gap:10px;width:100%;flex:1;min-height:0;overflow-y:auto;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+html.portrait #below .menu{display:flex;flex-direction:column;gap:10px;width:100%;padding:6px 4px}
+html.portrait #below .menu.off{display:none}
+html.portrait #below .menu button{min-height:50px;font-size:16px;letter-spacing:.1em;text-align:left;padding:10px 18px;border:1px solid #62888c90;border-radius:4px;background:linear-gradient(100deg,#152b32,#0a121c);color:#edf9f7}
+html.portrait #below .menu button.primary{background:linear-gradient(110deg,#b8f5de,#69c9c4);color:#082223;border-color:#c8fff0}
+html.portrait #title{justify-content:center}
+html.portrait #title .sub{font-size:9px}
+html.portrait #title .foot{display:none}
+html.portrait #title h1{font-size:9.5vw;max-width:none}
+html.portrait #title h1 span{letter-spacing:.12em;white-space:nowrap}
+html.portrait #title .sub{letter-spacing:.03em;white-space:nowrap}
+html.portrait #below #dlgWrap{position:static;display:none}
+html.portrait #below #dlgWrap.on{display:block}
+html.portrait #below #dlg{width:100%;margin:0;min-height:120px;font-size:17px;line-height:1.45;padding:14px 34px 16px 16px}
+html.portrait #below #dlg.hasRemasterPortrait{padding-left:104px;min-height:120px}
+html.portrait #below #dlg.hasRemasterPortrait #remasterPortrait{left:10px;top:12px;width:84px;height:84px}
+html.portrait #below #dlg .who{font-size:13px}
+html.portrait #below #choices{gap:8px;margin-top:12px}
+html.portrait #below #choices button{min-height:48px;font-size:16px;line-height:1.3;padding:10px 14px}
+html.portrait #below #dlg.hasRemasterPortrait #choices{margin:12px -20px 0 -90px;padding-top:14px}
+html.portrait #below #invPanel{position:static;max-width:none;width:100%;gap:8px;padding:12px;border-radius:6px;flex:none}
+html.portrait #below .item{width:58px}
+html.portrait #below #invPanel .invName,html.portrait #below #invPanel .empty{font-size:14px;padding:6px 4px}
+html.portrait #below #pause,html.portrait #below #modal,html.portrait #below #os{position:fixed;inset:0;z-index:60;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));background:rgba(3,5,10,.94)}
+html.portrait #below #pauseBox,html.portrait #below #modalBox{width:100%;max-height:100%;padding:18px;font-size:16px}
+html.portrait #below #pauseBox .opt{font-size:15px;padding:10px 12px}
+html.portrait #below #pauseBox .opt button{font-size:14px;min-height:42px;min-width:84px}
+html.portrait #below #pauseBox .stack{gap:10px}
+html.portrait #below #pauseBox .stack button,html.portrait #below #pauseBox .row button{min-height:48px;font-size:15px}
+html.portrait #below #pauseBox .sect{font-size:13px}
+html.portrait #below .osFrame{width:100%;height:100%;font-size:15px}
+html.portrait #below .osWin{padding:10px}
+html.portrait #below .osDock{padding:6px 4px}
+html.portrait #below .osApp{min-width:42px;min-height:42px;justify-content:center;padding:4px}
+html.portrait #below .osX{min-width:44px;min-height:40px}
+html.portrait #below .split{flex-direction:column}
+html.portrait #below .split .list{width:100%;max-height:44%;flex:none;border-right:0;border-bottom:1px solid #57858399;padding:0 0 6px 6px}
+html.portrait #below #modalBox .grid{max-width:100%}
+html.portrait #below #modalBox #cg{max-width:none;zoom:.89}
+html.portrait #below #modalBox #md{grid-template-columns:repeat(4,minmax(0,66px))!important}
+html.portrait #below #modalBox #bots{display:grid;grid-template-columns:1fr 1fr;gap:10px!important}
+html.portrait #below #modalBox .bottle{min-width:0;padding:10px 6px;text-align:center}
+html.portrait #below #modalBox .bottle span{font-size:15px!important;color:#effcfc}
+html.portrait #below #modalBox .bottle small{font-size:12px!important;max-width:none!important;opacity:.85!important;color:#c1d3d9}
+html.portrait #below #modalBox .tile{width:auto;height:auto;aspect-ratio:1;min-height:44px}
+html.portrait #below #modalBox .row button{min-height:46px;font-size:15px;padding:8px 16px}
+html.portrait #toast{z-index:70}
 </style>
 
-<div id="rotate">↻ Turn your phone sideways for the full picture</div>
+<div id="rotate">↻ Turn your phone for a bigger picture</div>
 </head>
 <body>
 <div id="row">
@@ -323,7 +378,7 @@ html.cinematic #modalBox #bu .buoy{width:min(9.4vw,40px);height:min(9.4vw,40px)}
 </div>
 <div id="artLoad" role="status" style="position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:#06090f;color:#93f5dc;font:16px/1.5 monospace;letter-spacing:.15em">LOADING NEW ROTTERDAM…</div>
 <script src="recordings.js"></script>
-<script src="artwork.js?v=0af66fc327"></script>
+<script src="artwork.js?v=38305f4060"></script>
 <script>
 /* ============================================================
    AUDIO ENGINE — procedural synth score (Web Audio)
@@ -537,7 +592,7 @@ const Audio = (() => {
    ============================================================ */
 const MUSIC_NAMES={title:'Requiem',home:'Rain on Glass',nightdrive:'Night Drive',harbor:'Low Water',tense:'Seams',vaultdark:'Subzero Archive',fournotes:'Four Notes — I. Rook',chapel:'Out of the Depths',cutscene:'Interlude',finale:'Finale',street:'Dike Alley',club:'Marigold Lounge',market:'Lantern Market',transit:'Maglev',corporate:'Lobby Muzak'};
 window.onMusic=m=>{ const g=/^goth(\d+)$/.exec(m); const n=g?Audio.GOTH[+g[1]][0]+' — '+Audio.GOTH[+g[1]][1]:(MUSIC_NAMES[m]||m); const el=document.getElementById('nowPlaying'); if(el) el.textContent='♪ '+n+(OPT&&!OPT.music?' (muted)':''); };
-const VERSION='v5.0.0 · build 2026-12-30';
+const VERSION='v5.0.1 · build 2026-12-30';
 const S = { scene:'title', inv:[], flags:{}, sel:null, t:0 };
 document.getElementById('ver').textContent=VERSION;
 /* inventory icons — drawn on a 96×96 canvas, shown at ~44px (crisp on hi-dpi) */
@@ -3823,7 +3878,7 @@ const PAD=(()=>{
     if(pauseEl.classList.contains('on')) return pauseBox;
     if(modal.classList.contains('on')) return modal;
     if(dlgWrap.classList.contains('on')&&choicesEl.children.length) return choicesEl;
-    if(S.scene==='title'&&!titleEl.classList.contains('hidden')) return titleEl;
+    if(S.scene==='title'&&!titleEl.classList.contains('hidden')) return titleEl.contains(PORTRAIT.menu)?titleEl:PORTRAIT.menu;
     if(invPanel.classList.contains('on')) return invPanel;
     return null; }
   function targets(){ const L=layer(); let els;
@@ -5912,7 +5967,7 @@ const REMASTER=(()=>{
     case 'apt': {
       cx.save();
       cx.clip(new Path2D('M599 154H750V325H683V265H706L694 230H662L650 265H676V325H630L630 298L641 255L620 273L604 237L599 240Z M762 154H900V285H916V311H899V325H762Z'));
-      if(t)cityFlight(t,778,23,200,16,-1,'#ffb677');
+      // The window looks out on the canal houses across the street, so no traffic passes here.
       rainWindow(t,595,152,330,174);
       cx.restore();
       // Keep the story clue legible against the aged paper.
@@ -6567,6 +6622,24 @@ const REMASTER=(()=>{
 })();
 
 window.claude?.hot?.snapshot?.(()=>JSON.parse(serialize()));
+/* ============================================================
+   PORTRAIT — on an upright phone the picture is only ~200 px high, so everything you read or tap
+   moves out of the stage into #below (inside #row, so it also works in fullscreen) and back again
+   when the phone is turned. The elements keep their ids, handlers and state.
+   ============================================================ */
+const PORTRAIT=(()=>{
+  const mq=matchMedia('(orientation:portrait) and (max-width:700px)'), menu=titleEl.querySelector('.menu');
+  const below=document.createElement('div'); below.id='below'; document.getElementById('row').appendChild(below);
+  const moved=[menu,dlgWrap,invPanel,modal,osEl,pauseEl].map(el=>{ const mark=document.createComment(el.id||'menu'); el.before(mark); return {el,mark}; });
+  const sync=()=>menu.classList.toggle('off',titleEl.classList.contains('hidden'));
+  function apply(){ const on=mq.matches; if(on===document.documentElement.classList.contains('portrait')) return;
+    document.documentElement.classList.toggle('portrait',on);
+    for(const {el,mark} of moved) on?below.appendChild(el):mark.after(el);
+    sync(); fitCanvas(); }
+  new MutationObserver(sync).observe(titleEl,{attributes:true,attributeFilter:['class']});
+  mq.addEventListener?mq.addEventListener('change',apply):mq.addListener(apply); apply();
+  return {get on(){ return mq.matches; },menu};
+})();
 function boot(data){ document.getElementById('artLoad')?.remove(); applyOpt(); renderInv(); requestAnimationFrame(loop); if(!restore(data)) showTitle(); SAVE.warm(()=>{ if(S.scene==='title') document.getElementById('btnLoad').disabled=!hasSave(); }); }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 </script>

@@ -6,7 +6,7 @@ For whoever picks up the next round of work. The visual overhaul (v5.0.0) is int
 
 | | |
 |---|---|
-| Version | `v5.0.0` (`const VERSION` in `index.html`; also shown on the title screen) |
+| Version | `v5.0.1` (`const VERSION` in `index.html`; also shown on the title screen) |
 | Game | `index.html` (HTML + CSS + JS, no build step) plus `artwork.js` (all images as WebP data URIs, 18.7 MB). No other assets except optional Google Fonts. Canvas 2D at **960×540**, scaled to the window. Procedural Web Audio score. |
 | Voices | 1,080 pre-generated lines, 36 voices (Kokoro-82M v1.0), in `sound/cast-*.bin`, indexed by `recordings.js`. See README → Voices. |
 | Controller | `PAD` module (standard gamepads), virtual cursor driving the same click handlers as the mouse. |
@@ -89,6 +89,7 @@ A local server is needed for voices, because `file://` blocks fetch: run `python
 
 ## History (short)
 
+- **v5.0.1:** upright-phone layout (`PORTRAIT` module and the `html.portrait` CSS block: menu, dialogue, inventory, panels, puzzles and computers move out of the stage into `#below`; `test/portrait.cjs`); the apartment window now looks out on a row of canal houses instead of the skyline.
 - **v5.0.0:** ChatGPT's visual overhaul: painted title and 25 scene plates, painted and animated cast, item icons, portraits, new menus; images in `artwork.js`.
 - **v4.0:** scalable HUD and inventory, furniture kit, case file in Notes.
 - **v4.0.1:** corridor floor fix.

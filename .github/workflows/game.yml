@@ -22,6 +22,8 @@ jobs:
         run: NODE_PATH="$RUNNER_TEMP/t/node_modules" GAME_SHOTS=playtest node test/browser.cjs
       - name: Play with a controller in Chrome
         run: NODE_PATH="$RUNNER_TEMP/t/node_modules" GAME_SHOTS=playtest node test/gamepad.cjs
+      - name: Upright phone layout
+        run: NODE_PATH="$RUNNER_TEMP/t/node_modules" GAME_SHOTS=playtest node test/portrait.cjs
       - name: Render every scene
         run: NODE_PATH="$RUNNER_TEMP/t/node_modules" GAME_SHOTS=playtest node test/scenes.cjs
       - uses: actions/upload-artifact@v4
