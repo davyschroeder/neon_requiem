@@ -12,7 +12,7 @@ Updated: 2026-12-30 (Claude), after integrating the visual overhaul.
 
 ## Current baseline
 
-`main` is v5.0.0. ChatGPT's visual overhaul has been integrated by Claude, at Davy's request, from the preview file `Neon-Requiem-New-Rotterdam.html` (built on v4.3.1). The old branch `chatgpt/visual-overhaul` holds only an outdated copy of this document: start new work from `main`.
+`main` is v5.2.0 (v5.0.0 was the first integration). ChatGPT's visual overhaul has been integrated by Claude, at Davy's request, from the preview file `Neon-Requiem-New-Rotterdam.html` (built on v4.3.1). The old branch `chatgpt/visual-overhaul` holds only an outdated copy of this document: start new work from `main`.
 
 What Claude changed while integrating:
 
@@ -22,3 +22,7 @@ What Claude changed while integrating:
 - All 1,080 spoken lines are identical to v4.3.1.
 
 See `HANDOFF.md` for the code map, the rules, the tests and how to release.
+
+## How to deliver new graphics
+
+Start from the newest `main`. Pushing to a `chatgpt/*` branch is best; a single preview HTML from `tools/portable.cjs` also works (that is how v5.0.0 and v5.2.0 arrived). Do not change spoken text, and keep puzzle answers out of cutscenes.

@@ -382,7 +382,7 @@ html.portrait #toast{z-index:70}
 </div>
 <div id="artLoad" role="status" style="position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:#06090f;color:#93f5dc;font:16px/1.5 monospace;letter-spacing:.15em">LOADING NEW ROTTERDAM…</div>
 <script src="recordings.js"></script>
-<script src="artwork.js?v=38305f4060"></script>
+<script src="artwork.js?v=25e3d49cd0"></script>
 <script>
 /* ============================================================
    AUDIO ENGINE — procedural synth score (Web Audio)
@@ -596,7 +596,7 @@ const Audio = (() => {
    ============================================================ */
 const MUSIC_NAMES={title:'Requiem',home:'Rain on Glass',nightdrive:'Night Drive',harbor:'Low Water',tense:'Seams',vaultdark:'Subzero Archive',fournotes:'Four Notes — I. Rook',chapel:'Out of the Depths',cutscene:'Interlude',finale:'Finale',street:'Dike Alley',club:'Marigold Lounge',market:'Lantern Market',transit:'Maglev',corporate:'Lobby Muzak'};
 window.onMusic=m=>{ const g=/^goth(\d+)$/.exec(m); const n=g?Audio.GOTH[+g[1]][0]+' — '+Audio.GOTH[+g[1]][1]:(MUSIC_NAMES[m]||m); const el=document.getElementById('nowPlaying'); if(el) el.textContent='♪ '+n+(OPT&&!OPT.music?' (muted)':''); };
-const VERSION='v5.1.1 · build 2026-12-30';
+const VERSION='v5.2.0 · build 2026-12-31';
 const S = { scene:'title', inv:[], flags:{}, sel:null, t:0 };
 document.getElementById('ver').textContent=VERSION;
 /* inventory icons — drawn on a 96×96 canvas, shown at ~44px (crisp on hi-dpi) */
@@ -4215,6 +4215,8 @@ const REMASTER=(()=>{
     }
   }
   loadGroup(assets.scenes,pictures);loadGroup(assets.sprites,sprites);loadGroup(assets.items,items);
+  // Intro-only artwork is kept separate from navigable scenes and their hotspots.
+  loadGroup(assets.prologue||{},fullSet);
   const old={person:drawPerson,raw:drawPersonRaw,hero:drawHero,steam,cat,flyDrone,skyTraffic,airship,holoKoi,lantern,drawUmbrella,drawRain,searchlights,drawPersonLegacy:person};
   const styleIds=new Map(Object.entries(STYLES).map(([k,v])=>[v,k]));for(const [k,v] of Object.entries(DSTYLE))styleIds.set(v,k);
   let frame=null,replaying=false;
@@ -4401,9 +4403,9 @@ const REMASTER=(()=>{
     // One identity and one pink lock across both outfits, including the mirror,
     // letterboxed shots and the dialogue portrait. Landmark units are atlas pixels.
     const heads=[
-      [14,445,253,563,[[208,340],[304,338]],[254,439]],
-      [446,848,652,563,[[716,329],[791,328]],[757,425]],
-      [852,1289,1084,564,[[1214,325]],[1245,422]],
+      [14,445,253,563,[[208,340],[304,338]],[254,445]],
+      [446,848,652,563,[[716,329],[791,328]],[757,432]],
+      [852,1289,1084,564,[[1214,325]],[1245,425]],
       [1298,1716,1517,557,[],null],
       [1724,2172,1935,560,[],null]
     ];
@@ -4568,7 +4570,7 @@ const REMASTER=(()=>{
       holo:    [[66,61],[61,34,79,34],[71,50],210, 1,1.54, .08,'#ca9174'],
       guard:   [[82,57],[84,29,100,29],[92,47],222,-1,1.57, .07,'#895c46'],
       master:  [[86,60],[83,25,99,25],[93,43],228,-1,1.14, .16,'#ac7664'],
-      ines:    [[88,64],[83,31,102,30],[93,46],190, 1,1.88,-.08,'#c38f75']
+      ines:    [[88,64],[86,32,99,31],[90,49],190, 1,1.88,-.08,'#c38f75']
     };
     // Hand anchors and a tailored outline around each movable sleeve/forearm.
     // Backfill under a hand is sampled from the adjacent matching coat, never
@@ -5681,7 +5683,7 @@ const REMASTER=(()=>{
     // Place Ines inside the actual photograph on the wall.
     if(sprites.ines){
       cx.save();cx.beginPath();cx.rect(322,225,61,70);cx.clip();
-      cx.drawImage(sprites.ines,0,0,160,169,323,231,61,66);
+      const im=sprites.ines,side=im.width*.66;cx.drawImage(im,im.width*.17,0,side,side,323,231,61,66);
       cx.fillStyle='#d5a06021';cx.fillRect(321,225,65,70);cx.restore();
     }
     // Expose the next strip of matching joinery once the hook is collected.
@@ -5993,7 +5995,13 @@ const REMASTER=(()=>{
     case 'apt': {
       cx.save();
       cx.clip(new Path2D('M599 154H750V325H683V265H706L694 230H662L650 265H676V325H630L630 298L641 255L620 273L604 237L599 240Z M762 154H900V285H916V311H899V325H762Z'));
-      // The window looks out on the canal houses across the street, so no traffic passes here.
+      // A dense residential high-rise district, composited only behind existing foreground objects.
+      if(sprites.aptWindow){
+        cx.imageSmoothingQuality='high';cx.drawImage(sprites.aptWindow,595,152,330,174);
+        const tint=cx.createLinearGradient(595,152,595,326);
+        tint.addColorStop(0,'rgba(9,8,24,.24)');tint.addColorStop(.8,'rgba(22,9,24,.08)');tint.addColorStop(1,'rgba(4,8,17,.22)');
+        cx.fillStyle=tint;cx.fillRect(595,152,330,174);
+      }
       rainWindow(t,595,152,330,174);
       cx.restore();
       // Keep the story clue legible against the aged paper.
@@ -6625,16 +6633,13 @@ const REMASTER=(()=>{
       cx.restore();
       if(e>1.6&&e<1.78){cx.fillStyle='#dbe9ffb0';cx.fillRect(0,0,W,H);}
       stamp('MAASDIJK · 2061',p);drawRain(.5,1.6);filmEdge(p,t);}],
-    [c=>c.startsWith('The city was rebuilt'),'chapel',(p,e,t)=>{pan(fullSet.chapel,[.50,.30,1.5],[.62,.60,1.5],p,plate('chapel')); // keep the hymn board (organ code) out of frame
-     
-      cx.save();cx.globalCompositeOperation='screen';for(const[x,y,q]of[[250,430,0],[505,440,2],[90,410,4]])glow(x,y,70+8*Math.sin(t*7+q),'#ffb060',.10+.03*Math.sin(t*9+q));cx.restore();
-      dust(t,'#ffe2b0');filmEdge(p,t);}],
-    [c=>c.startsWith('It began as a kindness'),'archive',(p,e,t)=>{pan(fullSet.archive,[.10,.52,1.75],[.50,.50,1.6],p,plate('archive'));
-      // copied memories: names lift out of the drawers and fade
-      const names=['J. VERMEER','A. DE WIT','M. OKONKWO','L. VAN DAM','S. YILMAZ','P. JANSEN','H. BAKKER','N. KAYA','C. DUBOIS','T. NGUYEN','E. VISSER','R. SINGH'];
-      cx.save();cx.font='13px "Share Tech Mono",monospace';cx.textAlign='left';names.forEach((n,i)=>{const q=((e*.13+i*.083)%1);cx.globalAlpha=Math.sin(q*Math.PI)*.62;cx.fillStyle='#a8fff0';cx.shadowColor='#39d6c8';cx.shadowBlur=8;cx.fillText('⧉ '+n,70+(i*211)%800,430-q*300);});cx.restore();
-      filmEdge(p,t);}],
-    [c=>c.startsWith('She is a restorer'),'clinic',(p,e,t)=>{pan(fullSet.clinic,[.72,.50,1.35],[.50,.50,1.2],p,plate('clinic'));dust(t,'#b8ffe4');filmEdge(p,t);}],
+    // Dedicated prologue concept art: no navigable room, legible clues or later story states.
+    [c=>c.startsWith('The city was rebuilt'),'introRebuild',(p,e,t)=>{pan(fullSet.introRebuild,[.52,.46,1.08],[.49,.50,1.19],p);filmEdge(p,t);}],
+    [c=>c.startsWith('It began as a kindness'),'introArchive',(p,e,t)=>{pan(fullSet.introArchive,[.50,.50,1.08],[.53,.48,1.20],p);filmEdge(p,t);}],
+    [c=>c.startsWith('Rook Biotech.'),'city',(p,e,t)=>{pan(fullSet.city,[.62,.42,1.38],[.55,.47,1.19],p);filmEdge(p,t,true);}],
+    [c=>c.startsWith('Grief by the hour'),'introMarket',(p,e,t)=>{pan(fullSet.introMarket,[.42,.50,1.14],[.57,.51,1.19],p);filmEdge(p,t,true);}],
+    [c=>c.startsWith('And when a memory comes back broken'),'title',(p,e,t)=>{pan(fullSet.title,[.42,.38,1.12],[.93,.52,1.9],p);if(e>4.6&&e<4.75){cx.fillStyle='#d5efff70';cx.fillRect(0,0,W,H);}drawRain(.42,1.2);filmEdge(p,t);}],
+    [c=>c.startsWith('She is a restorer'),'introRestore',(p,e,t)=>{pan(fullSet.introRestore,[.5,.51,1.10],[.52,.49,1.20],p);filmEdge(p,t);}],
     [c=>c.startsWith('In her eye lives'),'apt',(p,e,t)=>{ // straight into the pink eye; the readout is PIXEL's view
       cx.fillStyle='#04070d';cx.fillRect(0,0,W,H);const q=motion()?ease(e/5.6):.55,z=1.18+q*q*4.6,im=sprites.maraheads,ex=mix(230,208,q),ey=mix(345,340,q);
       glow(W/2,H/2,420,'#144a55',.55);
@@ -6645,39 +6650,13 @@ const REMASTER=(()=>{
       if(e>2.6){const a=Math.min(1,(e-2.6)*2);cx.save();cx.globalAlpha=a;cx.strokeStyle='#ff9ccb';cx.lineWidth=1.6;cx.translate(px,py);cx.rotate(t*.5);cx.setLineDash([r*.35,r*.16]);cx.beginPath();cx.arc(0,0,r*1.15,0,7);cx.stroke();cx.rotate(-t*1.1);cx.setLineDash([3,7]);cx.beginPath();cx.arc(0,0,r*1.38,0,7);cx.stroke();cx.restore();
         cx.save();cx.globalAlpha=a*.95;cx.font='15px "Share Tech Mono",monospace';cx.fillStyle='#ffd0e6';cx.shadowColor='#000';cx.shadowBlur=5;cx.textAlign='left';['PIXEL · ocular node','link: stable','host: MARA VOSS','mood: declined to answer'].forEach((l,i)=>{if(e>2.8+i*.45)cx.fillText(l,64,104+i*22);});cx.restore();}
       scanlines();filmEdge(p,t);}],
-    [c=>c.startsWith('She believes her own memories'),'apt',(p,e,t)=>{pan(fullSet.apt,[.36,.44,1.5],[.247,.325,3.3],p,plate('apt'));dust(t,'#ffdca6');filmEdge(p,t);}],
-    [c=>c.startsWith('The girl was Ines Rook'),'club',(p,e,t)=>{pan(fullSet.club,[.62,.50,1.25],[.68,.52,1.5],p,plate('club'));
-      cx.save();cx.globalCompositeOperation='saturation';cx.fillStyle='rgba(120,120,120,.6)';cx.fillRect(0,0,W,H);cx.restore();
-      shadowFig(sprites.ines,455,478,262);scanlines();
-      cx.save();cx.strokeStyle='#ff5b72';cx.lineWidth=1.6;const b=[392,204,126,280];for(const[x,y,dx,dy]of[[b[0],b[1],1,1],[b[0]+b[2],b[1],-1,1],[b[0],b[1]+b[3],1,-1],[b[0]+b[2],b[1]+b[3],-1,-1]]){cx.beginPath();cx.moveTo(x+dx*22,y);cx.lineTo(x,y);cx.lineTo(x,y+dy*22);cx.stroke();}
-      cx.globalAlpha=Math.min(1,Math.max(0,e-.8)*3);cx.fillStyle='rgba(12,5,10,.86)';cx.fillRect(664,214,196,112);cx.strokeRect(664,214,196,112);cx.beginPath();cx.moveTo(518,270);cx.lineTo(664,270);cx.stroke();cx.globalAlpha=1;cx.font='17px "Share Tech Mono",monospace';cx.shadowColor='#000';cx.shadowBlur=6;cx.fillStyle='#ff9aa6';cx.textAlign='left';['MISSING','ROOK, INES · 18','DAY 3','FACE: WITHHELD'].forEach((l,i)=>{if(e>1+i*.4)cx.fillText(l,680,240+i*24);});
-      cx.fillStyle='#e6ecf5';cx.fillText((Math.sin(t*4)>0?'● ':'  ')+'CAM 02 · MARIGOLD',664,84);cx.restore();
-      if(Math.sin(e*13)>.96||e<.35){const sy=80+(e*733)%360;cx.drawImage(cx.canvas,0,sy*cx.canvas.height/H,cx.canvas.width,22*cx.canvas.height/H,Math.sin(e*90)*18,sy,W,22);}
-      filmEdge(p,t);}],
-    [c=>c.startsWith('Grief by the hour'),'market',(p,e,t)=>{pan(fullSet.market,[.16,.56,1.7],[.84,.50,1.7],p,plate('market'));drawRain(.18,.9);filmEdge(p,t);}],
-    [c=>c.startsWith('And when a memory comes back broken'),'title',(p,e,t)=>{pan(fullSet.title,[.42,.38,1.12],[.93,.52,1.9],p);if(e>4.6&&e<4.75){cx.fillStyle='#d5efff70';cx.fillRect(0,0,W,H);}drawRain(.42,1.2);filmEdge(p,t);}],
-    [c=>c.startsWith('Three nights ago, a girl'),'canal',(p,e,t)=>{pan(fullSet.canal,[.5,.44,1.15],[.46,.52,1.30],p,plate('canal'));
-      cx.fillStyle='rgba(2,6,14,.26)';cx.fillRect(0,0,W,H);
-      const x=215+ease(p)*225,y=392+Math.sin(t*1.5)*2.5;
-      cx.save();cx.translate(x,y);cx.rotate(Math.sin(t*1.5)*.012);cx.scale(1.25,1.25);glow(0,-60,170,'#39d6c8',.16);
-      // two dark figures and a boat without lights: silhouettes only, so the player still has to find out who they are
-      shadowFig(sprites.kotter,-62,4,118);shadowFig(sprites.ines||sprites.shortside,42,4,110);
-      const g=cx.createLinearGradient(0,-6,0,34);g.addColorStop(0,'#0c1118');g.addColorStop(1,'#020407');cx.fillStyle=g;cx.beginPath();cx.moveTo(-128,-10);cx.quadraticCurveTo(0,6,136,-16);cx.quadraticCurveTo(118,26,78,30);cx.lineTo(-92,30);cx.quadraticCurveTo(-120,24,-128,-10);cx.fill();
-      cx.strokeStyle='rgba(120,230,225,.45)';cx.lineWidth=1.4;cx.beginPath();cx.moveTo(-128,-10);cx.quadraticCurveTo(0,6,136,-16);cx.stroke();cx.restore();
-      cx.strokeStyle='rgba(120,230,225,.22)';cx.lineWidth=1.3;for(let i=0;i<7;i++){const w=150+i*26+Math.sin(t*2+i)*8;cx.beginPath();cx.ellipse(x-i*16,y+31+i*5,w*.62,3+i*.8,0,.1,Math.PI-.1);cx.stroke();}
-      // Four soft lights, not the note names: D-F-A-G is the answer to the piano puzzle.
-      if(e>6.1)for(let i=0;i<4;i++){const q=e-6.1-i*.35;if(q<0)continue;const a=Math.min(1,q*4)*Math.max(0,1-q/2.2);if(a>0)glow(x+58+i*30,y-128-q*20,16+q*5,'#8dfbe6',.55*a);}
-      filmEdge(p,t);}],
-    [c=>c.startsWith('At the top of the tower, her father'),'office',(p,e,t)=>{pan(fullSet.office,[.5,.40,1.08],[.5,.50,1.34],p,plate('office'));
-      cx.fillStyle='rgba(3,5,12,.34)';cx.fillRect(0,0,W,H);
-      shadowFig(sprites.rook,470+p*22,492,300,.93);
-      const msg=['> TO: VOSS, MARA','> PRIORITY: RED','> Ms. Voss.','> My daughter Ines has been'],n=Math.max(0,Math.floor((e-1.1)*17));let left=n;const shown=msg.map(l=>{const v=l.slice(0,Math.max(0,left));left-=l.length;return v;}).filter((l,i)=>l||i===0);
-      if(e>.9){const k=shown.length-1;if(Math.sin(t*8)>0)shown[k]+='_';msgPanel(610,196,270,122,shown);}
-      filmEdge(p,t);}],
+    [c=>c.startsWith('She believes her own memories'),'introPhoto',(p,e,t)=>{pan(fullSet.introPhoto,[.49,.49,1.08],[.50,.50,1.18],p);filmEdge(p,t);}],
+    [c=>c.startsWith('Three nights ago, a girl'),'introBoat',(p,e,t)=>{pan(fullSet.introBoat,[.49,.50,1.07],[.51,.49,1.18],p);drawRain(.15,.8);filmEdge(p,t);}],
+    [c=>c.startsWith('The girl was Ines Rook'),'introMissing',(p,e,t)=>{pan(fullSet.introMissing,[.49,.48,1.11],[.53,.51,1.19],p);scanlines();filmEdge(p,t);}],
+    [c=>c.startsWith('At the top of the tower, her father'),'introMessage',(p,e,t)=>{pan(fullSet.introMessage,[.50,.50,1.10],[.53,.52,1.21],p);filmEdge(p,t);}],
+    [c=>c.startsWith('Lowtown.'),'city',(p,e,t)=>{pan(fullSet.city,[.31,.54,1.43],[.37,.52,1.32],p);if(e>2.2&&e<2.4){cx.fillStyle='#d5efff88';cx.fillRect(0,0,W,H);}filmEdge(p,t,true);}],
     [c=>c.startsWith('It almost reaches her'),'apt',(p,e,t)=>{const q=Math.min(1,e/3.3);pan(fullSet.apt,[.45,.46,1.15],[.325,.555,2.5],q,()=>{plate('apt')();const on=Math.sin(t*9)>-.2;uiScreen(240,262,136,72,['KESTREL OS 4.2',on?'> 1 NEW MESSAGE':'>','> H. ROOK','> PRIORITY: RED'],'#ff9aa8',11);});
       vignette();introBlackout(e);if(p<.06)fadeBlack(1-p/.06);}],
-    [c=>c.startsWith('Lowtown.'),'roof',(p,e,t)=>{cineShot('roof',p,.25,.5,.3);if(e>2.2&&e<2.4){cx.fillStyle='#d5efff88';cx.fillRect(0,0,W,H);}filmEdge(p,t,true);}],
-    [c=>c.startsWith('Rook Biotech.'),'plaza',(p,e,t)=>{cineShot('plaza',p,.23,.5,.2);filmEdge(p,t,true);}],
     [c=>c.startsWith('The Marigold.'),'club',(p,e,t)=>{cineShot('club',p,.2,.65,.3);filmEdge(p,t);}],
     [c=>c.includes('Who makes a backup'),'harbor',(p,e,t)=>{cineShot('harbor',p,.05,.25,.4);castAt('ines',155,440,181,{yaw:1.0});castAt('kotter',320,443,193,{yaw:-.8});cx.save();cx.fillStyle='#73fce6';cx.font='bold 14px monospace';cx.fillText('● REC  03:12:'+String(Math.floor(e)).padStart(2,'0'),46,76);cx.globalAlpha=.12;for(let y=52;y<488;y+=4)cx.fillRect(0,y,W,1);cx.restore();filmEdge(p,t,true);}],
     [c=>c.includes('key is in the pendant'),'vault',(p,e,t)=>{cineShot('vault',0);cx.fillStyle='#000b';cx.fillRect(0,0,W,H);const r=150+p*90;glow(W/2,H/2,r,'#44e9d8',.48);const im=items.key;if(im){cx.save();cx.translate(W/2,H/2);cx.rotate(motion()?Math.sin(e*.7)*.2:0);cx.drawImage(im,-87,-87,174,174);cx.restore();}filmEdge(p,t);}],
@@ -6702,8 +6681,32 @@ const REMASTER=(()=>{
   const portrait=document.createElement('div');portrait.id='remasterPortrait';portrait.setAttribute('aria-hidden','true');dlgEl.prepend(portrait);
   const portraitNames={MARA:'marashort',TAM:'tam',YARA:'yara',BROK:'brok','SABLÉ':'sable',SABLE:'sable',KOTTER:'kotter',ROOK:'rook',OKAFOR:'okafor',MOTH:'moth',BIT:'bit',HARBOURMASTER:'masterseat',RECEPTION:'reception',GUARD:'guard',LIES:'liesseat',PIM:'pimseat',KESTREL:'kestrel',NIX:'nixseat',JANSEN:'jansenseat',INES:'ines'};
   let maraAvatar;
-  function setPortrait(){const who=(whoEl.textContent||'').trim().split(' ')[0],src=(who==='MARA'?(maraAvatar||=maraMotion.portraitURL()):null)||assets.sprites[portraitNames[who]];portrait.classList.toggle('mara',who==='MARA');dlgEl.classList.toggle('hasRemasterPortrait',!!src&&active());portrait.style.backgroundImage=src?'url("'+src+'")':'';}
+  // Read only the current voiced line. A neutral expression is the default;
+  // do not confuse soft features with a permanent smile. Emotions never affect dialogue/state.
+  function maraExpression(text){
+    const l=String(text||'').toLowerCase().replace(/’/g,"'");
+    // Sadness/concern needs human context: a dead terminal or a missing component
+    // should not look like personal grief. The warm pose is reserved for rare sincere moments.
+    if(/\b(afraid|sorry|died|drowned|grief|cried|nightmare|can't remember|cannot remember|don't remember|don't know what i was|don't know who|don't know where it came from|when i'm nervous|never lose anyone|my face\. younger|can't recognise myself|i am not that desperate|i am her backup)\b/.test(l))return 'worried';
+    if(/^(thank you|thanks|good to see you|nice to see you|i'm glad|i am glad|that's kind of you|you're welcome|well done|quiet\. finally|light\. finally)[.!\s]*$/i.test(l)||/^thank you, [a-zé]+[.!]?$/.test(l)||/^then pim winds it\. and i will remember it for you\./.test(l))return 'warm';
+    if(/\b(why|where|who|how|what|wait|stop|listen|need|must|look|check|find|search|looking|clue|evidence|code|key|password|memory|memories|terminal|broken|danger|lock|wrong|impossible|question|missing|dead)\b/.test(l)||l.includes('?'))return 'focused';
+    return 'neutral';
+  }
+  function setPortrait(){
+    const who=(whoEl.textContent||'').trim().split(' ')[0];
+    const line=choicesEl.children.length?txtEl.textContent:(txtEl.dataset.full||txtEl.textContent);
+    const expression=who==='MARA'?maraExpression(line):'neutral';
+    const portraits=assets.portraits||{};
+    const custom=who==='MARA'?portraits['mara_'+expression]||portraits.mara_neutral:who==='INES'?portraits.ines:null;
+    const src=custom||(who==='MARA'?(maraAvatar||=maraMotion.portraitURL()):null)||assets.sprites[portraitNames[who]];
+    portrait.classList.toggle('mara',who==='MARA'||(who==='INES'&&!!custom));
+    portrait.dataset.expression=expression;
+    dlgEl.classList.toggle('hasRemasterPortrait',!!src&&active());
+    portrait.style.backgroundImage=src?'url("'+src+'")':'';
+  }
   new MutationObserver(setPortrait).observe(whoEl,{childList:true,characterData:true,subtree:true});
+  // New lines from consecutive turns by the same speaker must refresh the expression too.
+  new MutationObserver(setPortrait).observe(txtEl,{attributes:true,attributeFilter:['data-full']});
   // The wind catches the same lock in the title shot.
   const titleWithoutLock=drawTitleBG;
   drawTitleBG=function(t){

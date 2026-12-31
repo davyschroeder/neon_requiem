@@ -28,6 +28,9 @@ const server=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent
     }
     const art=await page.evaluate(()=>({failed:REMASTER.stats.failed,scenes:Object.keys(REMASTER.stats.drawn).length,expected:REMASTER.expected}));
     assert.deepEqual(art.failed,[],'artwork that failed to load');assert.equal(art.scenes,art.expected,'every scene plate drawn');
+    // Mara's portrait follows the line she says; Ines has her own
+    const face=async(w,t)=>page.evaluate(([w,t])=>{S.flags.x=1;say(w,t);return new Promise(r=>setTimeout(()=>{const p=document.getElementById('remasterPortrait');r([p.dataset.expression,p.style.backgroundImage.length>1000]);next();next()},120))},[w,t]);
+    assert.deepEqual(await face('MARA','Nice.'),['neutral',true]);assert.deepEqual(await face('MARA','Where is the key?'),['focused',true]);assert.deepEqual(await face('MARA','I am sorry.'),['worried',true]);assert.deepEqual(await face('INES','Hello.'),['neutral',true]);
     // the original drawing stays available in Options
     await page.evaluate(()=>{OPT.cinematic=false;applyOpt();restore({scene:'street',inv:[],flags:{visited_street:true}})});await page.waitForTimeout(600);
     // the intro: every shot renders, a click goes to the next shot, SKIP ends it
