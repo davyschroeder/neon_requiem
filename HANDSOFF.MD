@@ -23,6 +23,18 @@ What Claude changed while integrating:
 
 See `HANDOFF.md` for the code map, the rules, the tests and how to release.
 
+## Uploading to GitHub without getting stuck
+
+Large uploads through a chat connector have hung before and the temporary workspace was lost. Small uploads and a normal `git push` worked. The likely cause is size, not access rights. So:
+
+1. **Secure the work first.** Before the first write to GitHub, give Davy a ZIP of only the changed files, with their original paths, and name the base commit and the target branch.
+2. **Prefer a real `git push`** from a clone, if your environment has one. It sends everything as one pack.
+3. **Otherwise use the connector in small steps.** Create the branch first. Send only changed text files, at most about 5 files or 1 MB per step (a rule of thumb, not a GitHub limit). If the tools allow it, prepare all files and make one commit at the end, so the branch is never half updated.
+4. **Do not send large or binary files through the connector** (roughly anything above 1 MB, and no base64 in a tool call). Here that means `artwork.js` (about 20 MB) and the voice banks in `sound/`. For new graphics, deliver the separate WebP files plus the name of the `ARTWORK` entry each one replaces; Claude rebuilds `artwork.js`. Hand those over in the ZIP: Davy lets Claude push them, or uploads them on github.com (25 MB per file in the browser; GitHub refuses files above 100 MB).
+5. **If a write hangs, look before you retry.** Read the newest commit on the branch, because the write may have succeeded. Retry once with fewer files. If that hangs too, stop and hand over the ZIP. Do not keep looping.
+6. **Verify before you say it is done.** Read the branch back, compare the file list and sizes with your own copy, and report the commit SHA plus anything that did not get uploaded.
+7. **Leave out** caches, build output, `node_modules` and nested ZIPs. Never force-push, and never overwrite newer work on `main`.
+
 ## How to deliver new graphics
 
 Start from the newest `main`. Pushing to a `chatgpt/*` branch is best; a single preview HTML from `tools/portable.cjs` also works (that is how v5.0.0 and v5.2.0 arrived). Do not change spoken text, and keep puzzle answers out of cutscenes.
