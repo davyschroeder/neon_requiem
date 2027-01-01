@@ -12,7 +12,7 @@ Updated: 2026-12-30 (Claude), after integrating the visual overhaul.
 
 ## Current baseline
 
-`main` is v5.2.0 (v5.0.0 was the first integration). ChatGPT's visual overhaul has been integrated by Claude, at Davy's request, from the preview file `Neon-Requiem-New-Rotterdam.html` (built on v4.3.1). The old branch `chatgpt/visual-overhaul` holds only an outdated copy of this document: start new work from `main`.
+`main` is v5.2.2 (v5.0.0 was the first integration). ChatGPT's visual overhaul has been integrated by Claude, at Davy's request, from the preview file `Neon-Requiem-New-Rotterdam.html` (built on v4.3.1). The old branch `chatgpt/visual-overhaul` holds only an outdated copy of this document: start new work from `main`.
 
 What Claude changed while integrating:
 

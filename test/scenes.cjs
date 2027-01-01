@@ -33,6 +33,19 @@ const server=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent
     assert.deepEqual(await face('MARA','Nice.'),['neutral',true]);assert.deepEqual(await face('MARA','Where is the key?'),['focused',true]);assert.deepEqual(await face('MARA','I am sorry.'),['worried',true]);assert.deepEqual(await face('INES','Hello.'),['neutral',true]);
     // it never stops raining: even after many weather changes there is light rain
     assert.ok(await page.evaluate(()=>{let lo=1;const t0=WX.next,keep={...WX};for(let t=0;t<4000;t++){weatherTick(t0+t,1);lo=Math.min(lo,WX.rain)}Object.assign(WX,keep);return lo>=.45}),'always at least light rain');
+    // talking: Mara never reaches for a person, lowers her arm while she speaks and keeps her mouth in view
+    await page.evaluate(()=>{for(const id of PERSON_SPOTS)if(!Object.values(SCENES).some(s=>s.hotspots.some(h=>h.id===id)))throw Error('unknown person '+id)});
+    const talk=(scene,id)=>page.evaluate(([scene,id])=>new Promise((ok,no)=>{
+      restore({scene,inv:[],flags:{['visited_'+scene]:true}});
+      setTimeout(()=>{try{const h=SCENES[scene].hotspots.find(h=>h.id===id),a=h.area?h.area():[h.x,h.y,h.w,h.h],q=cv.getBoundingClientRect();let max=0;const t0=performance.now();
+        cv.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:q.left+(a[0]+a[2]/2)*q.width/W,clientY:q.top+(a[1]+a[3]/2)*q.height/H}));
+        const tick=setInterval(()=>{max=Math.max(max,S.reach||0);if(dlgWrap.classList.contains('on')){clearInterval(tick);setTimeout(()=>{const r={max,reach:S.reach,yaw:Math.abs(Math.atan2(Math.sin(S.yaw),Math.cos(S.yaw)))};queue=[];dlgWrap.classList.remove('on');ok(r)},1000)}else if(performance.now()-t0>15000){clearInterval(tick);no(Error('no dialogue: '+id))}},16)}catch(e){no(e)}},400)}),[scene,id]);
+    for(const [scene,id] of [['hall','okafor'],['street','tam'],['market','moth'],['chapel','nix']]){const r=await talk(scene,id);assert.equal(r.max,0,'no reaching for '+id);assert.ok(r.yaw<1,'Mara shows her face to '+id+' '+r.yaw)}
+    const obj=await talk('street','sign');assert.ok(obj.max>.5&&obj.reach===0,'reaches for a thing, then lowers her arm '+JSON.stringify(obj));
+    // nobody stands on a cat
+    for(const [scene,flags,x,y] of [['street',{},368,439],['hall',{catGiven:true,okaforAsk:true},826,456],['roof',{catCalm:true},600,470]]){
+      await page.evaluate(([scene,flags])=>restore({scene,inv:[],flags:{...flags,['visited_'+scene]:true}}),[scene,flags]);await page.waitForTimeout(500);
+      const end=await page.evaluate(([x,y])=>planPath(S.hx,S.hy,x,y).pop(),[x,y]);assert.ok(Math.abs(end[0]-x)>18||Math.abs(end[1]-y)>8,'keeps clear of the cat in '+scene+' '+end)}
     // the original drawing stays available in Options
     await page.evaluate(()=>{OPT.cinematic=false;applyOpt();restore({scene:'street',inv:[],flags:{visited_street:true}})});await page.waitForTimeout(600);
     // the intro: every shot renders, a click goes to the next shot, SKIP ends it

@@ -45,6 +45,11 @@ def spoken(who, text):
     if not re.search(r'[.!?…"\']$', t): t += '.'
     return t
 
+def style(k, voice):
+    # 'bm_fable:0.6+am_onyx:0.4' mixes Kokoro voices. Better than pitch shifting, which sounds robotic on slow, deep lines.
+    if '+' not in voice: return voice
+    return sum(float(w) * k.get_voice_style(n) for n, w in (p.split(':') for p in voice.split('+')))
+
 def main():
     rows = [{'who': r[1], 'text': r[2]} if isinstance(r, list) else r for r in json.load(open(sys.argv[1], encoding='utf8'))]; out = sys.argv[2]
     os.makedirs(out, exist_ok=True)
@@ -56,7 +61,7 @@ def main():
         who = r['who']; voice, speed, semis, colour, _ = CAST[who]
         say = spoken(who, r['text']); i = tid(who, r['text'])
         lang = 'en-gb' if voice[0] == 'b' else 'en-us'
-        samples, sr = k.create(say, voice=voice, speed=speed, lang=lang)
+        samples, sr = k.create(say, voice=style(k, voice), speed=speed, lang=lang)
         wav = os.path.join(out, i + '.wav'); sf.write(wav, samples, sr)
         f = ['silenceremove=start_periods=1:start_threshold=-50dB', 'areverse', 'silenceremove=start_periods=1:start_threshold=-50dB', 'areverse']
         if semis: f.append(f'rubberband=pitch={2**(semis/12):.5f}:formant=preserved' if abs(semis) < 3 else f'rubberband=pitch={2**(semis/12):.5f}')

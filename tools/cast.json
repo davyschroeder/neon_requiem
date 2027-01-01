@@ -56,9 +56,9 @@
   "name": "Henrik Rook"
  },
  "OKAFOR": {
-  "voice": "am_michael",
-  "speed": 0.81,
-  "semis": -1.5,
+  "voice": "bm_fable:0.6+am_onyx:0.4",
+  "speed": 0.9,
+  "semis": 0.0,
   "filter": "",
   "name": "Okafor"
  },

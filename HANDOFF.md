@@ -6,7 +6,7 @@ For whoever picks up the next round of work. The visual overhaul (v5.0.0) is int
 
 | | |
 |---|---|
-| Version | `v5.2.1` (`const VERSION` in `index.html`; also shown on the title screen) |
+| Version | `v5.2.2` (`const VERSION` in `index.html`; also shown on the title screen) |
 | Game | `index.html` (HTML + CSS + JS, no build step) plus `artwork.js` (all images as WebP data URIs, 18.7 MB). No other assets except optional Google Fonts. Canvas 2D at **960×540**, scaled to the window. Procedural Web Audio score. |
 | Voices | 1,092 pre-generated lines, 36 voices (Kokoro-82M v1.0), in `sound/cast-*.bin`, indexed by `recordings.js`. See README → Voices. |
 | Controller | `PAD` module (standard gamepads), virtual cursor driving the same click handlers as the mouse. |
@@ -89,6 +89,7 @@ A local server is needed for voices, because `file://` blocks fetch: run `python
 
 ## History (short)
 
+- **v5.2.2:** Okafor re-voiced: a mix of two Kokoro voices at near-normal speed (`"voice": "bm_fable:0.6+am_onyx:0.4"` in `cast.json`) instead of a slowed, pitch-shifted one, which sounded robotic. `voicepack.cjs build` keeps lines in the bank they were in, so only the re-recorded banks change. Mara no longer reaches for people (`PERSON_SPOTS`), lowers her arm and turns her face into view while a dialogue is open (`restHero`), and her lips open wider. Cats are solid and sorted by depth (`floorCat`); two moved out of the walking route.
 - **v5.2.1:** the corridor window shows the building opposite, as Mara's line says; it always rains at least lightly (`WX_LIGHT`), with more and longer drops outdoors and behind windows.
 - **v5.2.0 (ChatGPT, integrated by Claude):** eight dedicated prologue paintings (`ARTWORK.remaster.prologue`, no rooms or clues in view), four expression portraits for Mara (`maraExpression` picks one from the line text) and a portrait and sprite of her own for Ines (`ARTWORK.remaster.portraits`), a residential high-rise view outside the apartment (also baked into the `apt` plate, so nothing old shows behind the ivy and blinds).
 - **v5.1.1:** the intro no longer shows puzzle answers (the note names D-F-A-G and the hymn board). Keep it that way when changing cutscenes.

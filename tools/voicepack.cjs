@@ -20,6 +20,9 @@ if(mode==='cues'){
 }else if(mode==='build'){
   const rows=require('./cues.json'),cast=require('./cast.json'),target=path.join(root,'sound');
   fs.mkdirSync(target,{recursive:true});
+  // Keep every known line in the bank it was in, so re-recording one voice only renames the banks that hold it.
+  let old={};try{const box={};vm.runInNewContext(fs.readFileSync(path.join(root,'recordings.js'),'utf8')+';this.r=recordings',box);old=box.r.index||{}}catch(e){}
+  let bank=null;
   for(const f of fs.readdirSync(target)) if(/^cast-[0-9a-f]+\.bin$/.test(f)) fs.unlinkSync(path.join(target,f));
   const files=[],index={},previews={},ids=new Set();let block=[],size=0,secs=0;
   function flush(){const d=Buffer.concat(block),h=digest(d),name='cast-'+h.slice(0,14)+'.bin';fs.writeFileSync(path.join(target,name),d);files.push([name,size,h]);size=0;block=[]}
@@ -27,8 +30,10 @@ if(mode==='cues'){
     assert.ok(!ids.has(id)&&cast[who]&&line,id);ids.add(id);
     const mp3=fs.readFileSync(path.join(a1,id+'.mp3'));
     assert.ok(mp3.length<=BANK&&mp3.toString('ascii',0,3)==='ID3',id);
-    if(mp3.length+size>BANK)flush();
-    const k=takeKey(who,line);assert.ok(!index[k],'Colliding take '+id);
+    const k=takeKey(who,line),was=old[k]?old[k][0]:null;
+    if(block.length&&(was!==null&&bank!==null?was!==bank:mp3.length+size>BANK))flush();
+    bank=was??bank;assert.ok(mp3.length+size<BANK*1.1,'Bank too large, delete recordings.js and rebuild');
+    assert.ok(!index[k],'Colliding take '+id);
     if(pv){assert.ok(!previews[who],'Two previews for '+who);previews[who]=line}
     index[k]=[files.length,size,mp3.length];block.push(mp3);size+=mp3.length
   }
