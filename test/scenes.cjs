@@ -31,6 +31,8 @@ const server=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent
     // Mara's portrait follows the line she says; Ines has her own
     const face=async(w,t)=>page.evaluate(([w,t])=>{S.flags.x=1;say(w,t);return new Promise(r=>setTimeout(()=>{const p=document.getElementById('remasterPortrait');r([p.dataset.expression,p.style.backgroundImage.length>1000]);next();next()},120))},[w,t]);
     assert.deepEqual(await face('MARA','Nice.'),['neutral',true]);assert.deepEqual(await face('MARA','Where is the key?'),['focused',true]);assert.deepEqual(await face('MARA','I am sorry.'),['worried',true]);assert.deepEqual(await face('INES','Hello.'),['neutral',true]);
+    // it never stops raining: even after many weather changes there is light rain
+    assert.ok(await page.evaluate(()=>{let lo=1;const t0=WX.next,keep={...WX};for(let t=0;t<4000;t++){weatherTick(t0+t,1);lo=Math.min(lo,WX.rain)}Object.assign(WX,keep);return lo>=.45}),'always at least light rain');
     // the original drawing stays available in Options
     await page.evaluate(()=>{OPT.cinematic=false;applyOpt();restore({scene:'street',inv:[],flags:{visited_street:true}})});await page.waitForTimeout(600);
     // the intro: every shot renders, a click goes to the next shot, SKIP ends it

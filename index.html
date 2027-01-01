@@ -382,7 +382,7 @@ html.portrait #toast{z-index:70}
 </div>
 <div id="artLoad" role="status" style="position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:#06090f;color:#93f5dc;font:16px/1.5 monospace;letter-spacing:.15em">LOADING NEW ROTTERDAM…</div>
 <script src="recordings.js"></script>
-<script src="artwork.js?v=25e3d49cd0"></script>
+<script src="artwork.js?v=205c44665c"></script>
 <script>
 /* ============================================================
    AUDIO ENGINE — procedural synth score (Web Audio)
@@ -596,7 +596,7 @@ const Audio = (() => {
    ============================================================ */
 const MUSIC_NAMES={title:'Requiem',home:'Rain on Glass',nightdrive:'Night Drive',harbor:'Low Water',tense:'Seams',vaultdark:'Subzero Archive',fournotes:'Four Notes — I. Rook',chapel:'Out of the Depths',cutscene:'Interlude',finale:'Finale',street:'Dike Alley',club:'Marigold Lounge',market:'Lantern Market',transit:'Maglev',corporate:'Lobby Muzak'};
 window.onMusic=m=>{ const g=/^goth(\d+)$/.exec(m); const n=g?Audio.GOTH[+g[1]][0]+' — '+Audio.GOTH[+g[1]][1]:(MUSIC_NAMES[m]||m); const el=document.getElementById('nowPlaying'); if(el) el.textContent='♪ '+n+(OPT&&!OPT.music?' (muted)':''); };
-const VERSION='v5.2.0 · build 2026-12-31';
+const VERSION='v5.2.1 · build 2027-01-01';
 const S = { scene:'title', inv:[], flags:{}, sel:null, t:0 };
 document.getElementById('ver').textContent=VERSION;
 /* inventory icons — drawn on a 96×96 canvas, shown at ~44px (crisp on hi-dpi) */
@@ -865,9 +865,10 @@ function railArc(t,y,col='#3ff2e6'){ cx.save(); cx.strokeStyle='#0c0a18'; cx.lin
   for(let i=0;i<9;i++){ const px=i*120+20, py=y+40-70*(1-Math.pow((px-W/2)/(W/2+20),2))*0.5+6; cx.fillStyle='#0c0a18'; cx.fillRect(px-3,py,6,400); }
   const k=((t*0.12)%1.6)-0.3; if(k>0&&k<1){ const tx=-20+k*(W+40), ty=(1-k)*(1-k)*(y+40)+2*(1-k)*k*(y-30)+k*k*(y+40); cx.fillStyle='#e8f4ff'; cx.shadowColor='#e8f4ff'; cx.shadowBlur=14; cx.fillRect(tx-40,ty-10,80,8); cx.shadowBlur=0; } cx.restore(); }
 
-/* Weather: showers come and go. WX.rain eases toward a target that changes every minute or two; dry spells are common. */
-const WX={rain:1,target:1,next:90,coat:true};
-function weatherTick(t,dt){ if(t>WX.next){ const r=Math.random(); WX.target=r<0.45?0:r<0.7?0.45:1; WX.next=t+50+Math.random()*90; } WX.rain+=(WX.target-WX.rain)*Math.min(1,dt*0.35); if(WX.rain<0.01) WX.rain=0; }
+/* Weather: it always rains a little in New Rotterdam. WX.rain eases between light rain and a shower every minute or two. */
+const WX_LIGHT=0.5;
+const WX={rain:WX_LIGHT,target:WX_LIGHT,next:45,coat:true};
+function weatherTick(t,dt){ if(t>WX.next){ const r=Math.random(); WX.target=r<0.55?WX_LIGHT:r<0.8?0.75:1; WX.next=t+50+Math.random()*90; } WX.rain+=(WX.target-WX.rain)*Math.min(1,dt*0.35); if(WX.rain<WX_LIGHT-0.01) WX.rain=WX_LIGHT; }
 function drawRain(alpha=0.35,speed=1){ cx.save(); cx.strokeStyle=`rgba(180,220,255,${alpha})`; cx.lineWidth=1; cx.beginPath(); const nDraw=Math.round(rain.length*WX.rain); for(let i=0;i<rain.length;i++){ const d=rain[i]; if(i<nDraw){ cx.moveTo(d.x,d.y); cx.lineTo(d.x-2*speed,d.y+d.l*speed); } d.y+=d.s*speed; d.x-=0.6*speed; if(d.y>H){d.y=-20;d.x=Math.random()*W+40;} } cx.stroke(); cx.restore(); }
 function puddleFloor(y,colors,t){ const g=cx.createLinearGradient(0,y,0,H); g.addColorStop(0,'#0a0c18'); g.addColorStop(1,'#05060c'); cx.fillStyle=g; cx.fillRect(0,y,W,H-y);
   cx.save(); cx.globalAlpha=0.35; for(const [x,c] of colors){ const gg=cx.createLinearGradient(x,y,x,H); gg.addColorStop(0,c); gg.addColorStop(1,'rgba(0,0,0,0)'); cx.fillStyle=gg; cx.beginPath(); cx.moveTo(x-30,y); cx.lineTo(x+30,y); cx.lineTo(x+60+Math.sin(t*2)*4,H); cx.lineTo(x-60,H); cx.fill(); } cx.restore(); }
@@ -5285,19 +5286,20 @@ const REMASTER=(()=>{
         const speed = velocity * (.80 + random()*.44);
         return {
           x:random()*W, step:117+random()*716, depth:random(), offset:random(),
-          speed, slope:.08+random()*.045, len:speed*(.013+.007*random())
+          speed, slope:.08+random()*.045, len:speed*(.030+.016*random())
         };
       });
       return {drops,width,opacity};
     }
-    const fine = makeLayer(111,292,.70,.19);
-    const middle = makeLayer(74,438,.87,.255);
-    const near = makeLayer(29,615,1.06,.30);
+    const fine = makeLayer(340,330,.80,.38);
+    const middle = makeLayer(190,480,1.0,.44);
+    const near = makeLayer(64,660,1.25,.42);
 
     function layer(t, field, front=false, glass=false) {
       const gust = .024*Math.sin(t*.87)+.019*Math.sin(t*.36+.7);
-      const n = Math.round(field.drops.length * WX.rain);
-      cx.strokeStyle = '#c9e6f4';
+      // A window is small, so the rain behind glass keeps more of its drops in light rain.
+      const n = Math.round(field.drops.length * (glass?Math.max(.85,WX.rain):WX.rain));
+      cx.strokeStyle = '#d3ebf7';
       cx.lineWidth = field.width;
       const base = cx.globalAlpha;
       cx.globalAlpha = base*field.opacity;
@@ -6056,7 +6058,7 @@ const REMASTER=(()=>{
     case 'hall':
       for(const effect of frame.fx)if(effect.name==='cat')effect.args[0]=699;
       cx.save();cx.clip(new Path2D('M498 164H630V260L613 299H498Z'));
-      if(t)cityFlight(t,519,14,207,14,1,'#ffa265');
+      // The window looks straight at the building opposite: no traffic, just rain.
       rainWindow(t,498,164,132,135);cx.restore();
       break;
     case 'backstage': {
