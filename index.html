@@ -596,7 +596,7 @@ const Audio = (() => {
    ============================================================ */
 const MUSIC_NAMES={title:'Requiem',home:'Rain on Glass',nightdrive:'Night Drive',harbor:'Low Water',tense:'Seams',vaultdark:'Subzero Archive',fournotes:'Four Notes — I. Rook',chapel:'Out of the Depths',cutscene:'Interlude',finale:'Finale',street:'Dike Alley',club:'Marigold Lounge',market:'Lantern Market',transit:'Maglev',corporate:'Lobby Muzak'};
 window.onMusic=m=>{ const g=/^goth(\d+)$/.exec(m); const n=g?Audio.GOTH[+g[1]][0]+' — '+Audio.GOTH[+g[1]][1]:(MUSIC_NAMES[m]||m); const el=document.getElementById('nowPlaying'); if(el) el.textContent='♪ '+n+(OPT&&!OPT.music?' (muted)':''); };
-const VERSION='v5.2.2 · build 2027-01-01';
+const VERSION='v5.2.3 · build 2027-01-01';
 const S = { scene:'title', inv:[], flags:{}, sel:null, t:0 };
 document.getElementById('ver').textContent=VERSION;
 /* inventory icons — drawn on a 96×96 canvas, shown at ~44px (crisp on hi-dpi) */

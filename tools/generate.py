@@ -4,6 +4,7 @@
 # Resumable: existing takes are skipped. Usage: python3 tools/generate.py tools/cues.json takes/ [limit]
 # Output per take: mono 24 kHz MP3, 48 kbps, ID3 header, about -19 LUFS.
 import sys, os, json, re, hashlib, subprocess, time
+import numpy as np
 import soundfile as sf
 from kokoro_onnx import Kokoro
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -50,6 +51,26 @@ def style(k, voice):
     if '+' not in voice: return voice
     return sum(float(w) * k.get_voice_style(n) for n, w in (p.split(':') for p in voice.split('+')))
 
+# tools/direction.json: takes that need acting, as {takeId: [[sentence], [sentence, row, gain, ending], ...]}.
+# Kokoro reads some short questions as statements. `row` picks another row of the voice's prosody table, `gain`
+# exaggerates it and `ending` replaces the question mark for the engine. Only the melody changes, not the timbre.
+DIRECTION = json.load(open(os.path.join(HERE, 'direction.json'), encoding='utf8')) if os.path.exists(os.path.join(HERE, 'direction.json')) else {}
+def directed(k, parts, voice, speed, lang):
+    base = style(k, voice); base = k.get_voice_style(base) if isinstance(base, str) else base
+    mean = np.mean([k.get_voice_style(v) for v in k.get_voices() if v.startswith('af_')], axis=0); out = []
+    for text, *how in parts:
+        v = base
+        if how:
+            row, gain, ending = how; v = base.copy()
+            src, mid = (base, mean) if row is None else (np.repeat(base[row:row+1], len(base), 0), np.repeat(mean[row:row+1], len(base), 0))
+            v[..., 128:] = mid[..., 128:] + gain * (src[..., 128:] - mid[..., 128:])
+            text = re.sub(r'\?("?)$', lambda m: ending + m.group(1), text)
+        x, sr = k.create(text, voice=v, speed=speed, lang=lang); loud = np.where(abs(x) > .01)[0]
+        x = x[max(0, loud[0] - sr // 50):loud[-1] + sr // 12]
+        if out: out.append(np.zeros(int(sr * .3), x.dtype))
+        out.append(x)
+    return np.concatenate(out), sr
+
 def main():
     rows = [{'who': r[1], 'text': r[2]} if isinstance(r, list) else r for r in json.load(open(sys.argv[1], encoding='utf8'))]; out = sys.argv[2]
     os.makedirs(out, exist_ok=True)
@@ -61,7 +82,7 @@ def main():
         who = r['who']; voice, speed, semis, colour, _ = CAST[who]
         say = spoken(who, r['text']); i = tid(who, r['text'])
         lang = 'en-gb' if voice[0] == 'b' else 'en-us'
-        samples, sr = k.create(say, voice=style(k, voice), speed=speed, lang=lang)
+        samples, sr = directed(k, DIRECTION[i], voice, speed, lang) if i in DIRECTION else k.create(say, voice=style(k, voice), speed=speed, lang=lang)
         wav = os.path.join(out, i + '.wav'); sf.write(wav, samples, sr)
         f = ['silenceremove=start_periods=1:start_threshold=-50dB', 'areverse', 'silenceremove=start_periods=1:start_threshold=-50dB', 'areverse']
         if semis: f.append(f'rubberband=pitch={2**(semis/12):.5f}:formant=preserved' if abs(semis) < 3 else f'rubberband=pitch={2**(semis/12):.5f}')
